@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f2744" />
+  <title>MGR相談AI秘書｜ファインプランニング 施設責任者サポート</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* 回答エリアの文字選択・コピー・ドラッグを裏側で静かに無効化 */
+    .no-copy-zone,
+    .no-copy-zone * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+
+    /* 印刷・PDF保存時の強制ブロック */
+    #print-block-notice {
+      display: none;
+    }
+
+    @media print {
+      #app-shell,
+      #admin-drawer-root,
+      #toast-banner {
+        display: none !important;
+      }
+      #print-block-notice {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        padding: 32px;
+        text-align: center;
+        border: 3px solid currentColor;
+      }
+    }
+
+    /* 視界を邪魔しない薄い斜め透かし */
+    .watermark-grid {
+      position: absolute;
+      inset: -45%;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 32px 42px;
+      transform: rotate(-20deg);
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+    }
+
+    /* 保護ぼかし状態 */
+    .blurred-secret {
+      filter: blur(12px);
+      transform: scale(0.995);
+      transition: filter 0.08s ease-out;
+    }
+
+    .clear-secret {
+      filter: blur(0px);
+      transition: filter 0.08s ease-out;
+    }
+
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #0f2744;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- 印刷・PDF保存時にのみ表示される保護通知 -->
+  <div id="print-block-notice">
+    <div style="font-size: 22px; font-weight: 700; margin-bottom: 12px;">
+      【印刷・PDF保存はできません】
+    </div>
+    <p style="font-size: 14px; max-width: 480px; line-height: 1.7;">
+      社内専用ノウハウのため、画面の印刷およびPDF保存は無効化されています。
+    </p>
+  </div>
+
+  <!-- 現場スタッフ用メイン画面（100%現場に集中できるスッキリ設計） -->
+  <div id="app-shell" class="min-h-screen w-full max-w-6xl mx-auto px-3 py-3 sm:px-6 sm:py-5 space-y-3.5">
+
+    <!-- 1. 超シンプルな現場ヘッダー -->
+    <header class="flex items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="shrink-0 w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm">
+          FP
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
+            MGR相談AI秘書
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            ファインプランニング 施設責任者サポート
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="staff-display-name" class="text-xs font-medium text-[var(--muted-foreground)] hidden sm:inline">
+          佐藤 健太 さん
+        </span>
+        <button id="btn-open-admin" type="button"
+          title="管理者・社長実演メニューを開く"
+          class="px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+          ⚙️ 管理者
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 大きな検索バー ＋ 片手カテゴリ絞り込み -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
+      <form id="qa-form" class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <input id="qa-input" type="text"
+            placeholder="キーワードで相談（例：衣類の汚損、備品破損、有給、所得税、事故報告書…）"
+            class="w-full pl-3.5 pr-9 py-2.5 sm:py-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <button id="btn-clear-search" type="button" aria-label="検索をクリア"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            ✕
+          </button>
+        </div>
+        <button type="submit"
+          class="shrink-0 px-4 py-2.5 sm:py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer">
+          相談する
+        </button>
+      </form>
+
+      <!-- 片手で押しやすい業務カテゴリタブ -->
+      <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap">
+        <button type="button" data-cat="all"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer">
+          すべて
+        </button>
+        <button type="button" data-cat="popular"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          ⭐ よく相談される
+        </button>
+        <button type="button" data-cat="accident"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          🚨 事故・破損
+        </button>
+        <button type="button" data-cat="labor"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          👥 バイト労務・給与
+        </button>
+        <button type="button" data-cat="policy"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          📋 報告書・社内方針
+        </button>
+        <button type="button" data-cat="mgr"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          🤝 MGR判断・指導
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. メインQ&Aエリア（PCは2列・スマホは一覧と回答を1タップ往復） -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+      <!-- 左：質問リスト -->
+      <section id="list-pane" class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+            知りたい質問をタップ
+          </h2>
+          <span id="list-count" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            8件
+          </span>
+        </div>
+
+        <div id="question-list" class="space-y-2">
+          <!-- JSで質問カードを生成 -->
+        </div>
+      </section>
+
+      <!-- 右：現場ファーストの回答カード（コピー不可・薄い透かしは裏で静かに稼働） -->
+      <section id="detail-pane" class="hidden lg:block lg:col-span-7 space-y-2.5">
+
+        <!-- 社長実演で長押しモードONにした時だけ現れるボタン -->
+        <div id="hold-reveal-bar" class="hidden">
+          <button id="btn-hold-reveal" type="button"
+            class="w-full py-3.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs sm:text-sm shadow-sm active:scale-[0.99] transition select-none touch-none cursor-pointer">
+            👆 ここを押している間だけ回答を表示（離すと隠れます）
+          </button>
+        </div>
+
+        <!-- 保護された回答ボックス -->
+        <div id="protected-answer-box"
+          class="no-copy-zone relative overflow-hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 shadow-sm min-h-[340px]">
+
+          <!-- 邪魔にならない極薄透かし（初期10%） -->
+          <div id="watermark-layer" class="watermark-grid" aria-hidden="true" style="opacity: 0.10;"></div>
+
+          <!-- 回答本文（AI秘書チャットUI） -->
+          <div id="answer-content" class="relative z-10 space-y-3.5 clear-secret">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-2">
+                <button id="btn-back-to-list" type="button"
+                  class="lg:hidden px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
+                  ← 一覧へ
+                </button>
+                <span id="answer-category" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                  🚨 事故・破損
+                </span>
+              </div>
+              <span id="answer-source" class="text-xs text-[var(--primary)] font-semibold">
+                ⚡ サイボウズ過去スレ・事故報告書・社内方針から抽出
+              </span>
+            </div>
+
+            <!-- MGR側の相談吹き出し（右寄せ） -->
+            <div class="flex flex-col items-end space-y-1">
+              <span id="chat-mgr-sender" class="text-xs text-[var(--muted-foreground)] font-medium">
+                佐藤 健太（〇〇施設 MGR）
+              </span>
+              <div class="max-w-[92%] rounded-2xl rounded-tr-sm bg-[var(--primary)] text-[var(--primary-foreground)] px-3.5 py-2.5 shadow-sm">
+                <h2 id="answer-question-title" class="text-xs sm:text-sm font-bold leading-snug">
+                  【衣類の汚損】お客様の衣類を汚してしまった時の初期対応と補償・クリーニング手順
+                </h2>
+              </div>
+            </div>
+
+            <!-- AI秘書の回答カード（左寄せ） -->
+            <div class="flex items-start gap-2.5">
+              <div class="shrink-0 w-8 h-8 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] flex items-center justify-center text-xs font-bold mt-0.5">
+                AI
+              </div>
+
+              <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-[var(--border)] bg-[var(--content)] p-3.5 sm:p-4 space-y-3">
+                <!-- ① AI秘書の共感・安心第一声 -->
+                <div class="space-y-1">
+                  <div class="text-xs font-bold text-[var(--primary)]">
+                    🤖 FP AI秘書より
+                  </div>
+                  <p id="answer-greeting" class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- ② 横断検索で見つかった社内データ（サイボウズ過去スレ・事故報告書） -->
+                <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+                  <div class="text-xs font-bold text-[var(--muted-foreground)]">
+                    🔍 AIが横断検索して見つけた社内データ（過去スレ漁り不要）
+                  </div>
+                  <div id="answer-references" class="flex flex-wrap gap-1.5">
+                    <!-- JSで引用バッジを生成 -->
+                  </div>
+                </div>
+
+                <!-- ③ まずそのまま使える結論・初期対応 -->
+                <div class="rounded-xl border border-[var(--border)] border-l-4 border-l-[var(--primary)] bg-[var(--card)] p-3 space-y-1">
+                  <div class="text-xs font-bold text-[var(--primary)]">
+                    💬 まずそのまま使える「結論・初期対応」
+                  </div>
+                  <p id="answer-quick-talk" class="text-xs sm:text-sm font-semibold text-[var(--foreground)] leading-relaxed"></p>
+                </div>
+
+                <!-- ④ 対応の流れ（3ステップ） -->
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-[var(--muted-foreground)]">
+                    📋 対応の流れ（3ステップ）
+                  </div>
+                  <div id="answer-steps" class="space-y-1.5">
+                    <!-- JSで生成 -->
+                  </div>
+                </div>
+
+                <!-- ⑤ FPとしてのMGR判断基準・教育ワンポイント -->
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 text-xs text-[var(--foreground)] leading-relaxed space-y-0.5">
+                  <div class="font-bold text-[var(--primary)]">🧭 FPとしてのMGR判断基準（教育ポイント）</div>
+                  <p id="answer-mgr-standard" class="text-[var(--foreground)]"></p>
+                </div>
+
+                <!-- ⑥ ワンタップ開閉「1分で書ける報告書・回答メモ見本」 -->
+                <div class="space-y-2">
+                  <button id="btn-toggle-template" type="button"
+                    class="w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] transition cursor-pointer">
+                    📝 1分で書ける「報告書・回答メモ見本」を開く ▼
+                  </button>
+                  <div id="answer-template-box" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-1.5 text-xs">
+                    <div id="answer-template-title" class="font-bold text-[var(--primary)]"></div>
+                    <pre id="answer-template-text" class="whitespace-pre-wrap font-sans text-xs text-[var(--foreground)] leading-relaxed bg-[var(--content)] p-2.5 rounded border border-[var(--card-border)]"></pre>
+                  </div>
+                </div>
+
+                <!-- ⑦ これだけNG（現場の注意点） -->
+                <div class="rounded-lg border border-[var(--warning)] bg-[var(--card)] px-3 py-2.5 text-xs text-[var(--foreground)] leading-relaxed">
+                  <span class="font-bold">⚠️ これだけNG：</span>
+                  <span id="answer-ng-rule"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ⑧ AI秘書へ続けて相談する（追加対話履歴＋ワンタップ質問チップ） -->
+            <div id="followup-thread" class="space-y-3"></div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">
+                💬 AI秘書に続けて相談してみる（タップで次の回答が出ます）：
+              </div>
+              <div id="followup-chips" class="flex flex-wrap gap-1.5">
+                <!-- JSで生成 -->
+              </div>
+            </div>
+
+            <!-- ⑨ 現場からの簡単フィードバック -->
+            <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">
+                この回答で疑問は解消しましたか？
+              </span>
+              <div class="flex items-center gap-2">
+                <button id="btn-fb-solved" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer">
+                  👍 すぐ解決した
+                </button>
+                <button id="btn-fb-unresolved" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+                  🤔 まだ解決しない
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 保護ロック時のオーバーレイ（退職遮断・画面切替時・離席時） -->
+          <div id="mask-overlay"
+            class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center p-5 text-center bg-[var(--card)]/90 backdrop-blur-md">
+            <div class="max-w-sm space-y-3">
+              <div id="mask-icon" class="text-2xl" aria-hidden="true">🛡️</div>
+              <h3 id="mask-title" class="text-sm sm:text-base font-bold text-[var(--foreground)]">
+                画面を一時的に保護しています
+              </h3>
+              <p id="mask-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+              <button id="btn-unlock-mask" type="button"
+                class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+                タップして表示に戻る
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- 控えめな3秒トースト通知（コピー試行時・フィードバック送信時） -->
+  <div id="toast-banner"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-24px)] rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 shadow-lg text-center">
+    <p id="toast-message" class="text-xs font-semibold text-[var(--foreground)]"></p>
+  </div>
+
+  <!-- 4. 隠し「⚙️ 管理者・社長実演ドロワー」（普段は完全に隠れている） -->
+  <div id="admin-drawer-root" class="hidden fixed inset-0 z-40" aria-hidden="true">
+    <!-- 背景暗幕 -->
+    <div id="drawer-backdrop" class="absolute inset-0 bg-black/50"></div>
+
+    <!-- 右側スライドインパネル -->
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[var(--background)] border-l border-[var(--border)] shadow-2xl flex flex-col">
+      <!-- ドロワーヘッダー -->
+      <div class="flex items-center justify-between gap-2 px-4 py-3 bg-[var(--card)] border-b border-[var(--border)]">
+        <div>
+          <h2 class="text-sm font-bold text-[var(--foreground)]">
+            ⚙️ 管理者・社長実演メニュー（本社専用）
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            普段の現場画面には表示されません（社長説明・監査用）
+          </p>
+        </div>
+        <button id="btn-close-admin" type="button"
+          class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
+          ✕ 閉じる
+        </button>
+      </div>
+
+      <!-- ドロワー本文（スクロール可） -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- A. スタッフ切替 ＆ 退職1秒遮断テスト -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div class="font-bold text-[var(--foreground)]">
+            1. スタッフ切替 ＆ 退職1秒遮断テスト
+          </div>
+          <select id="staff-select"
+            class="w-full text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="FP-018|佐藤 健太|〇〇施設 MGR">FP-018 佐藤 健太（〇〇施設 MGR）</option>
+            <option value="FP-042|鈴木 美咲|△△施設 MGR">FP-042 鈴木 美咲（△△施設 MGR）</option>
+            <option value="FP-001|本社管理プレビュー|統括本部">FP-001 本社管理プレビュー（統括本部）</option>
+            <option value="FP-099|退職 太郎|元施設 MGR（退職済）">FP-099 退職 太郎（元施設 MGR・退職済）</option>
+          </select>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="employment-status-badge"
+              class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--card-border)] bg-[var(--content)] text-[var(--success)]">
+              🟢 在籍中
+            </span>
+            <button id="btn-toggle-employment" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition cursor-pointer">
+              🔴 退職に切替（1秒遮断テスト）
+            </button>
+          </div>
+        </div>
+
+        <!-- B. 情報漏洩防止ロック 実演コントロール -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div class="font-bold text-[var(--foreground)]">
+            2. 社長実演：情報漏洩防止ロックのテスト
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-test-copy" type="button"
+              class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] text-left cursor-pointer">
+              📋 コピー・印刷ブロック実演
+            </button>
+            <button id="btn-toggle-mosaic" type="button"
+              class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] text-left cursor-pointer">
+              <span id="mosaic-btn-label">📸 スクショ検知モザイク実演</span>
+            </button>
+            <button id="btn-toggle-hold-mode" type="button"
+              class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] text-left cursor-pointer">
+              <span id="hold-mode-label">👁️ 長押し表示モード：OFF</span>
+            </button>
+            <button id="btn-shorten-timer" type="button"
+              class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] text-left cursor-pointer">
+              ⏱️ 離席ロック5秒テスト
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="watermark-opacity" class="text-[var(--muted-foreground)] font-medium">
+                透かしの濃さ（普段は邪魔にならない10%）：
+              </label>
+              <span id="watermark-opacity-val" class="font-mono tabular-nums font-bold text-[var(--foreground)]">10%</span>
+            </div>
+            <input id="watermark-opacity" type="range" min="6" max="40" value="10"
+              class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- C. リアルタイム監査・現場改善ログ -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-[var(--foreground)]">
+              3. リアルタイム監査・現場改善ログ
+            </div>
+            <span id="log-count-badge" class="font-mono tabular-nums text-[var(--muted-foreground)]">0件</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2 text-center">
+              <div class="text-[var(--muted-foreground)]">質問閲覧</div>
+              <div id="stat-views" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)] mt-0.5">0回</div>
+            </div>
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2 text-center">
+              <div class="text-[var(--muted-foreground)]">禁止ブロック</div>
+              <div id="stat-blocks" class="text-sm font-bold font-mono tabular-nums text-[var(--error)] mt-0.5">0件</div>
+            </div>
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2 text-center">
+              <div class="text-[var(--muted-foreground)]">要改善(未解決)</div>
+              <div id="stat-unresolved" class="text-sm font-bold font-mono tabular-nums text-[var(--warning)] mt-0.5">0件</div>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--card-border)]">
+                <tr>
+                  <th class="py-1.5 px-2 font-semibold whitespace-nowrap">時刻</th>
+                  <th class="py-1.5 px-2 font-semibold whitespace-nowrap">スタッフ</th>
+                  <th class="py-1.5 px-2 font-semibold whitespace-nowrap">操作</th>
+                  <th class="py-1.5 px-2 font-semibold">対象</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-tbody" class="divide-y divide-[var(--card-border)] bg-[var(--card)]">
+                <!-- JSで行を追加 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- D. AI学習ゼロ設計メモ -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 text-xs">
+          <div class="font-bold text-[var(--foreground)]">
+            4. AI学習ゼロ・社外秘保護の仕組み
+          </div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
+            <li>開発AIへ社外秘は1文字も渡さず、本番データは自社管理のスプレッドシートへ直接投入します。</li>
+            <li>本番検索は「学習オフ法人API」または「外部AI通信なしの完全社内シート検索」を選択できます。</li>
+            <li>質問ごとに毎回名簿シートの「在籍／退職」を照合するため、退職切替で1秒遮断できます。</li>
+          </ul>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. FP施設責任者（MGR）向け 相談Q&Aダミーデータ（8件）
+      // ==========================================
+      var KNOWLEDGE_BASE = [
+        {
+          id: 'clothing-stain',
+          categories: ['accident', 'popular'],
+          categoryLabel: '🚨 事故・破損',
+          source: 'FP事故対応マニュアル・過去事例集（デモ用サンプル）',
+          title: '【衣類の汚損】お客様の衣類を汚してしまった時の初期対応と補償・クリーニング手順',
+          greeting: 'お疲れ様です！衣類の汚損は初期対応の早さと丁寧さでクレーム化を防げます。サイボウズ過去スレと事故報告書の解決事例から、今すぐ動くべき手順をまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「2025/11 〇〇施設・衣類汚損の対応相談」',
+            '📄 事故報告書 No.118「接客時の飲料こぼし対応例」',
+            '📘 FP事故対応マニュアル 第2章「補償・クリーニング規定」'
+          ],
+          quickTalk: '「大変申し訳ございません。すぐ汚れの状態と素材を確認し、会社規定に沿ってクリーニングまたは補償の対応を責任を持ってご案内いたします。まずはお召し物の種類とお連絡先だけお伺いできますでしょうか。」',
+          steps: [
+            '【1. 現場でお詫び＋状態の現状記録】自己判断で無理に擦り落とさず、許可を得て汚損箇所の写真を撮影・素材やブランドを確認する。',
+            '【2. 社内規定の補償・クリーニング手順を確認】※具体的な補償上限額や立て替え可否は社内規定・過去事例シートの基準表に沿って案内する（その場で現金賠償は即決しない）。',
+            '【3. 当日中に事故報告書を起票】お客様連絡先・発生経緯・対応予定をまとめ、指定フォーマットで本社・上長へ共有する。'
+          ],
+          mgrStandard: 'MGR判断基準：現場で「落ちる／落ちない」や金額を自己判断すると揉めます。「まずお詫び＋記録＋会社規定の枠内で誠実に対応」を全MGR共通の基準にしています。',
+          templateTitle: '📝 そのまま使える「衣類汚損 一次事故報告書」穴埋め見本',
+          templateText: '【発生日時・施設】〇月〇日 〇〇時頃 ／ 〇〇施設\n【お客様氏名・連絡先】〇〇様（090-XXXX-XXXX）\n【汚損箇所・品目】ジャケット右袖（素材・ブランド：〇〇）\n【経緯と一次対応】〇〇中に汚損。現場で謝罪し状態を撮影済み。クリーニング手配について〇〇日までに折り返しお約束。\n【今後の確認事項】規定基準に基づくクリーニング／補償手配のご指示をお願いします。',
+          ngRule: '「これくらい落ちますよ」と勝手な判断や現場での現金即決は厳禁。生地を傷める恐れがあるため拭き取りも慎重に行ってください。',
+          followUps: [
+            {
+              q: 'お客様が「今すぐ現金で弁償しろ」と強くおっしゃる場合は？',
+              a: '「お急ぎのお気持ちは大変よく分かりますが、会社の経理・保険手続き上、領収書またはクリーニング見積もりに基づく正式な処理が必要となります。本日中に責任者より確定の連絡を差し上げます」とお伝えし、即日の現金手渡しは避けて連絡先をお預かりしてください。',
+              ref: 'サイボウズ過去スレ「2025/08 即日賠償要求への切り返し事例」'
+            },
+            {
+              q: 'クリーニング代の上限や領収書の宛名はどう案内しますか？',
+              a: '具体的な補償上限額・購入証明の要否は社内規定シートの補償基準表をご確認ください。原則として「株式会社ファインプランニング」宛の領収書をお預かりする形が過去事例で標準となっています。',
+              ref: 'FP事故対応マニュアル「クリーニング精算ルール」'
+            }
+          ],
+          keywords: ['衣類', '服', '汚損', '汚れ', 'クリーニング', '弁償', '補償', 'シミ', '事故']
+        },
+        {
+          id: 'equipment-damage',
+          categories: ['accident', 'popular'],
+          categoryLabel: '🚨 事故・破損',
+          source: 'FP施設管理・事故報告書事例（デモ用サンプル）',
+          title: '【備品の破損】施設内の備品・設備が破損した時の安全確保と修理・報告フロー',
+          greeting: 'お疲れ様です！備品破損はまず「お客様の安全確保」が最優先です。過去の修理手配事例と報告フローをまとめましたので、この順番で落ち着いて進めましょう。',
+          references: [
+            '📂 サイボウズ過去スレ「2025/10 扉・什器破損時の業者手配」',
+            '📄 事故報告書 No.094「設備破損・使用停止と修理完了報告」',
+            '📘 FP施設管理・修繕権限ガイド'
+          ],
+          quickTalk: '「（※お客様が関わる場合）お怪我はございませんでしょうか？ 安全を最優先に、ただちに破損箇所を立ち入り禁止・使用停止にし、社内の修理・交換フローに沿って至急手配いたします。」',
+          steps: [
+            '【1. ケガの確認と二次被害防止】破片の片付け・電源遮断・張り紙等で、他のお客様やスタッフが触れないよう即座に隔離する。',
+            '【2. 破損状況・型番の撮影＋原因整理】全体の写真・破損部のアップ・備品管理番号や型番を撮影し、経年劣化か過失かを整理する。',
+            '【3. 修理手配と事故報告書の提出】※修理業者の手配権限や購入上限額はMGR権限基準表を確認し、上長が休日でも緊急時は規定ラインへ共有する。'
+          ],
+          mgrStandard: 'MGR判断基準：「まだ使えるからそのまま営業しよう」が一番危険です。少しでもケガのリスクがあれば即使用停止にする判断が、施設責任者としての正解です。',
+          templateTitle: '📝 そのまま使える「備品・設備破損 一次報告」穴埋め見本',
+          templateText: '【発生日時・施設】〇月〇日 〇〇時頃 ／ 〇〇施設\n【破損した備品・型番】〇〇（管理番号：〇〇）\n【人的被害の有無】お客様・スタッフともケガなし（ある場合は詳細記載）\n【現在の安全処置】立ち入り禁止・使用停止の張り紙実施済み（写真添付）\n【修理・交換の相談】MGR手配範囲内か、本部手配（見積取得）かご指示ください。',
+          ngRule: '壊れた備品をガムテープ等で応急処置したまま使い続けるのはNG（事故拡大・労災リスク）。必ず使用停止にして記録を残してください。',
+          followUps: [
+            {
+              q: 'お客様が誤って備品を壊された場合、弁償をお願いすべき？',
+              a: 'まずはお怪我がないかを最優先で確認してください。故意や重大な過失でない限り現場で請求を口にせず、事実関係を記録した上で本部の判断を仰ぐのがFPの過去事例ルールです。',
+              ref: '事故報告書 No.081「お客様による什器破損の対応方針」'
+            },
+            {
+              q: '休日で上長とすぐ連絡がつかない時、業者を先に呼んでいい？',
+              a: '水漏れ・停電・鍵の故障など営業や安全に直結する緊急時は、施設管理緊急連絡先へ即連絡または指定業者手配基準に沿って初動を優先してください。',
+              ref: 'FP施設管理ガイド「緊急修繕時のMGR裁量」'
+            }
+          ],
+          keywords: ['備品', '設備', '破損', '壊れた', '故障', '修理', '怪我', '安全', '事故']
+        },
+        {
+          id: 'parttime-paid-leave',
+          categories: ['labor', 'popular'],
+          categoryLabel: '👥 バイト労務・給与',
+          source: 'FPアルバイト労務管理ガイド（デモ用サンプル）',
+          title: '【有給休暇】アルバイトから「有給は何日ある？いつ使える？」と質問された時の対応',
+          greeting: 'お疲れ様です！アルバイトの有給質問ですね。感覚で答えると後でトラブルになりやすいため、会社ルールに沿った「回答の型」をご用意しました。',
+          references: [
+            '📂 サイボウズ過去スレ「2025/09 アルバイト有給付与日数の確認依頼」',
+            '📘 FPアルバイト労務管理ガイド「有給休暇の付与・申請手順」',
+            '📄 社内規定・労務管理シート（付与基準表）'
+          ],
+          quickTalk: '「確認してちゃんとお伝えするね！有給は法律と会社の基準に沿って『勤続年数』と『週の所定労働日数』で決まる仕組みだから、今の登録日数を労務担当（または管理表）で正確に出して〇日までに返事するね。」',
+          steps: [
+            '【1. その場で適当な日数を答えない】雇入れ日・直近の出勤実績・週所定日数で日数が変わるため、記憶やネット検索の数字で即答しない。',
+            '【2. 付与日・残日数・取得ルールを確認】※実際の残日数や申請締切は社内の勤怠・労務管理表およびFP就業規則の基準に沿って確認する。',
+            '【3. 時季指定やシフト調整を案内】繁忙日等の相談ルールや希望日の申請方法（〇日前まで等）を添えて本人に分かりやすく回答する。'
+          ],
+          mgrStandard: 'MGR判断基準：アルバイトでも条件を満たせば有給は法律上の権利です。「うちはバイトだから関係ない」と誤認しないことがMGRの労務リスク防衛の第一歩です。',
+          templateTitle: '📝 そのまま使える「労務担当への有給残日数確認メモ」見本',
+          templateText: '【対象スタッフ】〇〇施設 アルバイト 〇〇さん\n【質問内容】現在の有給残日数と取得可能日の確認\n【取得希望日（あれば）】〇月〇日（申請日：〇月〇日）\n【確認依頼】勤怠管理表上の付与日数・残日数と、承認手続きについてご教示ください。',
+          ngRule: '「アルバイトには有給がない」「忙しいから使えない」という案内は法令・会社方針違反になるため絶対NGです。',
+          followUps: [
+            {
+              q: '繁忙日やシフト確定後に「有給を使いたい」と言われたら？',
+              a: '原則は本人の希望を尊重しつつ、どうしても事業の正常な運営を妨げる場合のみ別日への変更をお願いできる仕組み（時季変更権）があります。断る前にまず代替シフトの相談をしてみてください。',
+              ref: 'FPアルバイト労務管理ガイド「時季変更相談の注意点」'
+            },
+            {
+              q: '週1〜2日しか入っていないスタッフにも有給はありますか？',
+              a: 'はい、所定労働日数が少ない方でも継続勤務等の条件を満たせば比例付与の対象になります。正確な日数は労務管理表の基準をご確認ください。',
+              ref: 'サイボウズ過去スレ「短時間バイトの比例付与質問」'
+            }
+          ],
+          keywords: ['有給', '有休', '休暇', 'アルバイト', 'バイト', '何日', '残日数', '労務']
+        },
+        {
+          id: 'parttime-income-tax',
+          categories: ['labor', 'popular'],
+          categoryLabel: '👥 バイト労務・給与',
+          source: 'FP給与・労務Q&A集（デモ用サンプル）',
+          title: '【所得税・扶養】アルバイトから「所得税が引かれた・扶養の範囲は？」と相談された時',
+          greeting: 'お疲れ様です！年末やシフトが増えた月に非常によく来る相談です。ネットの古い情報に振り回されないよう、FPとしてお伝えする要点をまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「2025/11 扶養内希望スタッフの源泉徴収相談」',
+            '📘 FP給与・労務Q&A集「所得税（甲欄・乙欄）と年末調整」',
+            '📄 社内労務ガイド（最新税制・社会保険案内）'
+          ],
+          quickTalk: '「お給料から引かれているのは毎月の支給額に応じた仮の源泉徴収（乙欄や月額表）の場合があるよ。年末調整や扶養の壁は最新の税制・本人状況で変わるから、会社側の確認窓口・計算の目安を一緒に確認しよう！」',
+          steps: [
+            '【1. まず「扶養控除等申告書」の提出有無を確認】未提出や掛け持ち（副業先メイン）の場合は高い税率（乙欄）で引かれる仕組みを伝える。',
+            '【2. 最新の年収ライン・税制の壁を注意喚起】※所得税・社会保険の最新基準や各種年収の壁の適用条件は法改正で変わるため、社内労務ガイドの最新版を参照する。',
+            '【3. 源泉徴収票・年末調整・シフト調整へ繋ぐ】「働き方を調整したい」「確定申告が必要か知りたい」場合は給与・労務窓口の案内手順を渡す。'
+          ],
+          mgrStandard: 'MGR判断基準：税金や扶養は家庭事情や掛け持ち収入、法改正で毎年変わります。MGRが「絶対大丈夫」と保証せず、仕組みの説明＋社内労務窓口への接続に徹するのが安全です。',
+          templateTitle: '📝 そのまま使える「アルバイトへの説明・労務確認メモ」見本',
+          templateText: '【対象スタッフ】〇〇施設 アルバイト 〇〇さん\n【相談内容】〇月分給与の所得税控除／今後の扶養内シフト調整について\n【確認した情報】扶養控除等申告書の提出状況（済・未）／掛け持ちの有無（有・無）\n【労務窓口への依頼】本人の年間累計支給額と年末調整・乙欄切替の案内について確認をお願いします。',
+          ngRule: '税額や扶養の可否について「たぶん大丈夫」「この金額までなら絶対に課税されない」と個人保証・断定するのはNGです。',
+          followUps: [
+            {
+              q: '「掛け持ち（Wワーク）しているから税金を引かれた」と言う場合は？',
+              a: '主たる給与（メインの職場）で扶養控除等申告書を出している場合、もう一方の職場は「乙欄」扱いとなり毎月の支給額に関わらず源泉徴収されます。払いすぎた分は翌年の確定申告で精算されることをお伝えください。',
+              ref: 'FP給与・労務Q&A集「Wワークスタッフの乙欄説明」'
+            },
+            {
+              q: '扶養を超えないようシフトの上限調整を頼まれたら？',
+              a: '他社分の収入や交通費の扱い（課税・非課税）によって変わるため、本人が希望する月額・年間目標をメモで提出してもらい、シフト作成時の目安として管理してください。',
+              ref: 'サイボウズ過去スレ「扶養内シフト希望者の管理方法」'
+            }
+          ],
+          keywords: ['所得税', '税金', '扶養', '源泉', '控除', '年末調整', '掛け持ち', '給与', 'バイト']
+        },
+        {
+          id: 'incident-report-rule',
+          categories: ['policy', 'accident'],
+          categoryLabel: '📋 報告書・社内方針',
+          source: 'FP事故報告書 作成ルール（デモ用サンプル）',
+          title: '【事故報告書】事故・トラブル発生時、いつまでに何を書いて提出するか（作成ポイント）',
+          greeting: 'お疲れ様です！事故報告書は「完璧な作文」を待って提出が遅れるのが一番もったいないです。過去の上長指摘ポイントを踏まえた作成のコツを整理しました。',
+          references: [
+            '📂 サイボウズ過去スレ「事故報告書の初報スピードと書き方見本」',
+            '📘 FP事故報告書 作成ルール・フォーマット',
+            '📄 過去の模範事故報告書 No.102'
+          ],
+          quickTalk: '「事故報告書は『きれいな文章』より『初報の速さと事実の正確さ』が最優先です。まずは発生後できるだけ早く一次報（いつ・どこで・誰が・何が）を出し、詳細と再発防止は後から追記します。」',
+          steps: [
+            '【1. 第一報は「5W1Hの事実」だけ先に送る】推測や言い訳は入れず、発生日時・場所・関係者・破損/汚損の現状・一次対応を即共有する。',
+            '【2. 写真・時系列メモを添付する】お客様とのやり取り時刻・電話対応内容・スタッフの配置状況を時系列で箇条書きにする。',
+            '【3. 原因と再発防止策をセットで締める】「気をつけます」ではなく「置き場所を変える／ダブルチェックを入れる」など仕組みの改善案を1つ書く。'
+          ],
+          mgrStandard: 'MGR判断基準：ミスや事故そのものより「報告の遅れ」や「事実がぼかされること」が組織にとって最大のリスクです。事実をそのまま速く上げられるMGRほど本社からの信頼が厚くなります。',
+          templateTitle: '📝 そのまま使える「事故報告書（一次報→確定報）」穴埋め見本',
+          templateText: '1. 発生日時・施設：〇月〇日 〇〇時〇〇分 ／ 〇〇施設\n2. 関係者：お客様〇〇様 ／ 対応スタッフ〇〇\n3. 事実経過（時系列）：\n   ・〇〇時〇〇分：〇〇が発生\n   ・〇〇時〇〇分：MGRが現場確認、謝罪・安全確保を実施\n4. 被害・現状：〇〇（写真添付）\n5. 再発防止策（仕組み案）：〇〇の手順を掲示し、〇時に確認を行う。',
+          ngRule: '「大したことないから」と報告を翌日に回したり、自分のミスを隠して曖昧に書くのが一番リスクになります。初報は速さ優先です。',
+          followUps: [
+            {
+              q: '再発防止策が「意識します・注意します」になりがちです…',
+              a: '「人の注意力」ではなく「物理・手順」に変えるのがコツです。例：「確認を徹底する」→「チェック表に〇を付けてから次の作業へ進む」「壊れやすい備品は棚の下段へ移す」と書くと本社が一発で納得します。',
+              ref: '模範事故報告書 No.102「再発防止策の書き方例」'
+            },
+            {
+              q: 'お客様とまだ連絡がつかず結論が出ていない段階でも出していい？',
+              a: 'はい！むしろ結論が出る前の「現状報告（一次報）」を先に出すのがルールです。「〇〇日〇〇時に折り返し予定」とだけ書いて先に提出してください。',
+              ref: 'FP事故報告書 作成ルール「一次報の期限」'
+            }
+          ],
+          keywords: ['事故報告書', '報告書', '提出', '期限', '書き方', 'フォーマット', '方針', '報告']
+        },
+        {
+          id: 'mgr-escalation-line',
+          categories: ['policy', 'mgr'],
+          categoryLabel: '🤝 MGR判断・指導',
+          source: 'FP施設責任者（MGR）権限ガイド（デモ用サンプル）',
+          title: '【上司への相談・緊急連絡ライン】MGR判断で進めてよい範囲と、休日でも即連絡すべき基準',
+          greeting: 'お疲れ様です！「上司が休みなのに連絡していいのかな…」と迷う時が一番ストレスですよね。どこまで自分で決めてよくて、どこから即連絡すべきかの線引きを明確にしました。',
+          references: [
+            '📂 サイボウズ過去スレ「統括責任者不在時の緊急連絡ライン確認」',
+            '📘 FP施設責任者（MGR）権限・エスカレーション基準',
+            '📄 過去事例「休日連絡で被害を最小限に抑えたケース」'
+          ],
+          quickTalk: '「通常のシフト微調整やマニュアル通りの一次対応はMGR判断で進めてOK。逆に『ケガ・救急・警察』『金銭補償の確約』『SNS/行政トラブル』『施設閉鎖』に関わる時は、上司の休みを気にせず即連絡するルールです。」',
+          steps: [
+            '【1. MGR裁量で進めてよい範囲】定型マニュアル内の案内、通常の備品発注申請、日常の業務指導や労務の一次確認はAI秘書を参照し即対応する。',
+            '【2. 休日・夜間でも即電話/連絡すべき赤ライン】人身事故・救急搬送、高額賠償や特別返金の要求、法令違反の恐れ、営業継続が困難な設備トラブル。',
+            '【3. 「迷った時」の基準】「あとから『なぜあの時言わなかったの？』になりそうか」を1秒考えて、迷ったら一言だけ報連相を投げる。'
+          ],
+          mgrStandard: 'MGR判断基準：会社がMGRに求めているのは「一人で全部抱えて完璧にこなすこと」ではなく「危険な赤ラインだけは1秒で上に知らせること」です。迷ったら連絡が会社方針として正解です。',
+          templateTitle: '📝 そのまま使える「休日・緊急時 3行エスカレーション連絡」見本',
+          templateText: '【緊急連絡／〇〇施設 MGR 〇〇】\n① 何が起きたか：〇〇（ケガ・警察・賠償等の有無）\n② いま実施した一次対応：〇〇\n③ 至急ご相談したい判断：〇〇（お電話または折り返しいただけますでしょうか）',
+          ngRule: '上司が休みだからと遠慮して、重大トラブル（ケガ・高額補償・警察沙汰）を翌日出勤まで抱え込むことだけは厳禁です。',
+          followUps: [
+            {
+              q: '電話に出られない時はサイボウズやLINEでメッセージを残せばいい？',
+              a: 'はい！上の「3行エスカレーション連絡」をすぐ送りつつ、規定の緊急連絡先順位（副統括・本社窓口等）があれば順番に連絡を入れて記録を残してください。',
+              ref: 'FP施設責任者（MGR）権限ガイド「連絡不通時の順次連絡」'
+            },
+            {
+              q: '「これくらいならMGRの自分で決めていい？」と毎回不安になります',
+              a: '①お金の補償や返金を伴わない、②ケガや法令に関わらない、③社内マニュアルや過去事例と同じ手順、の3つが揃っていればMGR判断で進めて大丈夫です！',
+              ref: 'サイボウズ過去スレ「MGR裁量範囲の整理メモ」'
+            }
+          ],
+          keywords: ['上司', '休み', '相談', '連絡', '判断', '基準', '権限', 'エスカレーション', '緊急']
+        },
+        {
+          id: 'shift-sudden-absence',
+          categories: ['labor', 'mgr'],
+          categoryLabel: '👥 バイト労務・給与',
+          source: 'FPシフト運営・過去相談事例（デモ用サンプル）',
+          title: '【急な欠勤・シフト不足】アルバイトの当日欠勤や無断欠勤が出た時の初動と記録',
+          greeting: 'お疲れ様です！当日の欠勤は一番焦りますが、手順が決まっていれば慌てずに済みます。無断欠勤時の安全確認とシフト立て直しの流れをまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「無断欠勤発生時の安否確認と記録手順」',
+            '📘 FPシフト運営・勤怠トラブル対応マニュアル',
+            '📄 過去事例「近隣施設応援で当日乗り切った連携例」'
+          ],
+          quickTalk: '「体調不良などの連絡が来たらまず『お大事にね』と受け止めつつ、引き継ぎ事項だけ確認して応援手配へ。無断欠勤の場合は安全確認を最優先にし、規定の手順で連絡・記録を残します。」',
+          steps: [
+            '【1. 無断欠勤時は安否確認＋緊急連絡先手順を確認】開始時刻を過ぎても連絡がない場合、電話・メッセージを行い、一定時間応答がない場合の緊急連絡手順を確認する。',
+            '【2. 代替スタッフ・他施設応援の調整】近隣施設への応援打診や業務優先度の絞り込みを行い、現場が回る最小体制を先に作る。',
+            '【3. 欠勤理由と連絡履歴の記録】後日の労務トラブルや評価確認に備え、連絡時刻・対応内容・有給振替希望の有無を勤怠メモに残す。'
+          ],
+          mgrStandard: 'MGR判断基準：感情的に怒るより「まず安全確認→現場を回す→冷静に記録を残す」の3点セットが、MGR自身と会社を守る正しい対処です。',
+          templateTitle: '📝 そのまま使える「当日欠勤・応援相談メモ」見本',
+          templateText: '【施設名／発生時刻】〇〇施設 ／ 〇月〇日 〇〇時シフト\n【状況】スタッフ〇〇さんが〇〇により欠勤（連絡有無：〇）\n【現場で組んだ暫定体制】〇〇〜〇〇時の間、業務〇を優先して対応中\n【ご相談】〇〇時〜〇〇時の間で他施設から応援可能な方がいればお知恵を拝借したいです。',
+          ngRule: '無断欠勤や急な休みに対して感情的に叱責するメッセージを文章で送るのは労務リスクになるためNGです。',
+          followUps: [
+            {
+              q: '何度電話しても全く繋がらない無断欠勤の場合、どこまで動くべき？',
+              a: '過去のトラブル事例でも「体調急変（事故・救急）」のケースがあります。規定時間経過しても連絡がつかない場合は、上長へ報告の上で入社時に提出された緊急連絡先（ご家族等）へ安否確認を行う手順をご確認ください。',
+              ref: 'FP勤怠トラブル対応マニュアル「連絡不通時の安否確認」'
+            },
+            {
+              q: '「当日の病欠を有給に振り替えたい」と言われたらどう返事する？',
+              a: '社内規定上、事後振替を認めているかどうかは就業規則・労務ルールを確認した上で回答してください。その場では「確認して返事するね」と記録だけ残せばOKです。',
+              ref: 'サイボウズ過去スレ「当日欠勤の有給振替ルール確認」'
+            }
+          ],
+          keywords: ['欠勤', 'シフト', '休み', '無断', '当日', '連絡', '応援', 'バイト', '勤怠']
+        },
+        {
+          id: 'staff-coaching',
+          categories: ['mgr'],
+          categoryLabel: '🤝 MGR判断・指導',
+          source: 'FPマネジメント事例集（デモ用サンプル）',
+          title: '【スタッフ指導・声かけ】年齢や経験が違うアルバイトへ注意・指導する時の伝え方',
+          greeting: 'お疲れ様です！年上やベテランのスタッフへの伝え方は、経験を積んだMGRでも悩むポイントです。角を立てずに会社基準を守ってもらう実践フレーズをまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「年上スタッフへのルール徹底の工夫」',
+            '📘 FPマネジメント・MGR育成指針',
+            '📄 過去事例「事故背景を共有して現場がまとまったケース」'
+          ],
+          quickTalk: '「年上やベテランのスタッフへ伝える時は『人』ではなく『会社の方針・安全基準（ルール）』を主語にするのがコツです。『〇〇さんが悪い』ではなく『安全のためにこの手順で統一したいのでご協力お願いします』と伝えます。」',
+          steps: [
+            '【1. 人格ではなく「行動・ルール」に絞って話す】「いつも雑だよね」ではなく「この作業は〇番の手順でお願いします」と具体的な行動だけ伝える。',
+            '【2. 注意は1対1、承認はみんなの前で】改善の指摘は必ず別室や個別の場で短く伝え、日頃の感謝や良い動きは朝礼等で言葉にする。',
+            '【3. 「背景・理由」を1つだけ添える】「会社としてこういう過去の事故があったから、このルールを守りたい」と理由を添えると年上のスタッフも納得しやすい。'
+          ],
+          mgrStandard: 'MGR判断基準：年齢や社歴に関係なく、施設の責任者として「安全と会社方針」を守るのがMGRの役割です。自分の好みではなく「会社の方針・過去の事故事例」を根拠にすると伝えやすくなります。',
+          templateTitle: '📝 そのまま使える「1対1 指導・声かけメモ」構成見本',
+          templateText: '1. クッション＋感謝：「いつも〇〇の対応、本当に助かっています。1点だけお願いがあって…」\n2. ルールと背景：「実は過去の〇〇施設でこういう事故があったため、会社方針で△△の手順で統一することになっています。」\n3. 具体的なお願い：「次からはこの作業だけ〇〇のやり方で揃えてもらえますか？」',
+          ngRule: '他のスタッフやお客様の前で公開説教をする、または感覚論だけで「とにかくちゃんとやって」と伝えるのはNGです。',
+          followUps: [
+            {
+              q: '「前のやり方の方が早かったのに」と反発された時は？',
+              a: '「確かにスピード面では以前の方が早いですよね、おっしゃる通りです」と一度相手の経験を認めた上で、「ただ、万が一の事故やお客様トラブルを防ぐために、今は早さより安全の手順を全員で揃える方針になっています」と会社方針に戻すのが有効です。',
+              ref: 'FPマネジメント事例集「ベテランスタッフの納得獲得例」'
+            },
+            {
+              q: '注意した内容をどこかにメモしておいた方がいいですか？',
+              a: '繰り返し同じ指導が必要なケースでは、感情ではなく「〇月〇日 〇〇の手順についてお願い済み」と事実だけ日報や引継ぎメモに残しておくと、後日の労務対応や上長相談時にとても役立ちます。',
+              ref: 'サイボウズ過去スレ「指導履歴の残し方ポイント」'
+            }
+          ],
+          keywords: ['指導', '注意', '年上', '年齢', '経験', '声かけ', '教育', 'マネジメント', 'mgr']
+        }
+      ];
+
+      // ==========================================
+      // 2. 状態管理
+      // ==========================================
+      var staffStatusMap = {
+        'FP-018': 'active',
+        'FP-042': 'active',
+        'FP-001': 'active',
+        'FP-099': 'retired'
+      };
+
+      var state = {
+        currentStaff: {
+          id: 'FP-018',
+          name: '佐藤 健太',
+          dept: '〇〇施設 MGR'
+        },
+        activeCategory: 'all',
+        searchQuery: '',
+        currentKnowledge: KNOWLEDGE_BASE[0],
+        customQueryText: null,
+        mobileView: 'list', // 'list' | 'detail'
+        watermarkOpacity: 10,
+        manualMosaic: false,
+        autoMaskedReason: null, // 'blur' | 'screenshot' | 'expired' | null
+        holdMode: false,
+        isHoldingReveal: false,
+        timerSeconds: 60,
+        timerInterval: null,
+        toastTimer: null,
+        viewCount: 0,
+        blockCount: 0,
+        unresolvedCount: 0,
+        logs: []
+      };
+
+      // ==========================================
+      // 3. DOM参照
+      // ==========================================
+      var el = {
+        staffDisplayName: document.getElementById('staff-display-name'),
+        btnOpenAdmin: document.getElementById('btn-open-admin'),
+        btnCloseAdmin: document.getElementById('btn-close-admin'),
+        adminDrawerRoot: document.getElementById('admin-drawer-root'),
+        drawerBackdrop: document.getElementById('drawer-backdrop'),
+        qaForm: document.getElementById('qa-form'),
+        qaInput: document.getElementById('qa-input'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
+        categoryTabs: document.getElementById('category-tabs'),
+        listPane: document.getElementById('list-pane'),
+        detailPane: document.getElementById('detail-pane'),
+        listCount: document.getElementById('list-count'),
+        questionList: document.getElementById('question-list'),
+        btnBackToList: document.getElementById('btn-back-to-list'),
+        holdRevealBar: document.getElementById('hold-reveal-bar'),
+        btnHoldReveal: document.getElementById('btn-hold-reveal'),
+        protectedBox: document.getElementById('protected-answer-box'),
+        watermarkLayer: document.getElementById('watermark-layer'),
+        answerContent: document.getElementById('answer-content'),
+        answerCategory: document.getElementById('answer-category'),
+        answerSource: document.getElementById('answer-source'),
+        chatMgrSender: document.getElementById('chat-mgr-sender'),
+        answerQuestionTitle: document.getElementById('answer-question-title'),
+        answerGreeting: document.getElementById('answer-greeting'),
+        answerReferences: document.getElementById('answer-references'),
+        answerQuickTalk: document.getElementById('answer-quick-talk'),
+        answerSteps: document.getElementById('answer-steps'),
+        answerMgrStandard: document.getElementById('answer-mgr-standard'),
+        btnToggleTemplate: document.getElementById('btn-toggle-template'),
+        answerTemplateBox: document.getElementById('answer-template-box'),
+        answerTemplateTitle: document.getElementById('answer-template-title'),
+        answerTemplateText: document.getElementById('answer-template-text'),
+        answerNgRule: document.getElementById('answer-ng-rule'),
+        followupChips: document.getElementById('followup-chips'),
+        followupThread: document.getElementById('followup-thread'),
+        btnFbSolved: document.getElementById('btn-fb-solved'),
+        btnFbUnresolved: document.getElementById('btn-fb-unresolved'),
+        maskOverlay: document.getElementById('mask-overlay'),
+        maskIcon: document.getElementById('mask-icon'),
+        maskTitle: document.getElementById('mask-title'),
+        maskDesc: document.getElementById('mask-desc'),
+        btnUnlockMask: document.getElementById('btn-unlock-mask'),
+        toastBanner: document.getElementById('toast-banner'),
+        toastMessage: document.getElementById('toast-message'),
+        staffSelect: document.getElementById('staff-select'),
+        employmentStatusBadge: document.getElementById('employment-status-badge'),
+        btnToggleEmployment: document.getElementById('btn-toggle-employment'),
+        btnTestCopy: document.getElementById('btn-test-copy'),
+        btnToggleMosaic: document.getElementById('btn-toggle-mosaic'),
+        mosaicBtnLabel: document.getElementById('mosaic-btn-label'),
+        btnToggleHoldMode: document.getElementById('btn-toggle-hold-mode'),
+        holdModeLabel: document.getElementById('hold-mode-label'),
+        btnShortenTimer: document.getElementById('btn-shorten-timer'),
+        watermarkOpacity: document.getElementById('watermark-opacity'),
+        watermarkOpacityVal: document.getElementById('watermark-opacity-val'),
+        logCountBadge: document.getElementById('log-count-badge'),
+        statViews: document.getElementById('stat-views'),
+        statBlocks: document.getElementById('stat-blocks'),
+        statUnresolved: document.getElementById('stat-unresolved'),
+        auditLogTbody: document.getElementById('audit-log-tbody')
+      };
+
+      // ==========================================
+      // 4. ヘルパー（在籍確認・時刻・透かし・トースト）
+      // ==========================================
+      function isCurrentStaffRetired() {
+        return staffStatusMap[state.currentStaff.id] === 'retired';
+      }
+
+      function formatDateTime(date) {
+        var y = date.getFullYear();
+        var m = String(date.getMonth() + 1).padStart(2, '0');
+        var d = String(date.getDate()).padStart(2, '0');
+        var hh = String(date.getHours()).padStart(2, '0');
+        var mm = String(date.getMinutes()).padStart(2, '0');
+        var ss = String(date.getSeconds()).padStart(2, '0');
+        return y + '-' + m + '-' + d + ' ' + hh + ':' + mm + ':' + ss;
+      }
+
+      function formatTimeOnly(date) {
+        var hh = String(date.getHours()).padStart(2, '0');
+        var mm = String(date.getMinutes()).padStart(2, '0');
+        var ss = String(date.getSeconds()).padStart(2, '0');
+        return hh + ':' + mm + ':' + ss;
+      }
+
+      function showToast(msg) {
+        el.toastMessage.textContent = msg;
+        el.toastBanner.classList.remove('hidden');
+        if (state.toastTimer) {
+          clearTimeout(state.toastTimer);
+        }
+        state.toastTimer = setTimeout(function () {
+          el.toastBanner.classList.add('hidden');
+        }, 3000);
+      }
+
+      function renderWatermark() {
+        var nowStr = formatDateTime(new Date());
+        var stampText =
+          '社内専用 ｜ ' +
+          state.currentStaff.id +
+          ' ' +
+          state.currentStaff.name +
+          ' ｜ ' +
+          nowStr;
+
+        el.watermarkLayer.innerHTML = '';
+        el.watermarkLayer.style.opacity = String(state.watermarkOpacity / 100);
+
+        for (var i = 0; i < 24; i++) {
+          var span = document.createElement('span');
+          span.className = 'text-xs font-bold tracking-wider whitespace-nowrap text-[var(--foreground)] select-none';
+          span.textContent = stampText;
+          el.watermarkLayer.appendChild(span);
+        }
+      }
+
+      function renderEmploymentUI() {
+        el.staffDisplayName.textContent = state.currentStaff.name + ' さん';
+        el.chatMgrSender.textContent = state.currentStaff.name + '（' + state.currentStaff.dept + '）';
+        var retired = isCurrentStaffRetired();
+        if (retired) {
+          el.employmentStatusBadge.textContent = '🔴 退職済・遮断中';
+          el.employmentStatusBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--error)] bg-[var(--content)] text-[var(--error)]';
+          el.btnToggleEmployment.textContent = '🟢 在籍中に戻す';
+        } else {
+          el.employmentStatusBadge.textContent = '🟢 在籍中';
+          el.employmentStatusBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--card-border)] bg-[var(--content)] text-[var(--success)]';
+          el.btnToggleEmployment.textContent = '🔴 退職に切替（1秒遮断テスト）';
+        }
+      }
+
+      // ==========================================
+      // 5. 裏側監査ログ（管理者ドロワー内のみに表示）
+      // ==========================================
+      function addLog(type, actionLabel, targetText) {
+        var nowStr = formatTimeOnly(new Date());
+        if (type === 'view') {
+          state.viewCount += 1;
+        } else if (type === 'block') {
+          state.blockCount += 1;
+        } else if (type === 'unresolved') {
+          state.unresolvedCount += 1;
+        }
+
+        state.logs.unshift({
+          time: nowStr,
+          staff: state.currentStaff.id + ' ' + state.currentStaff.name,
+          type: type,
+          actionLabel: actionLabel,
+          targetText: targetText
+        });
+
+        if (state.logs.length > 35) {
+          state.logs.pop();
+        }
+        renderLogs();
+      }
+
+      function renderLogs() {
+        el.logCountBadge.textContent = state.logs.length + '件';
+        el.statViews.textContent = state.viewCount + '回';
+        el.statBlocks.textContent = state.blockCount + '件';
+        el.statUnresolved.textContent = state.unresolvedCount + '件';
+
+        el.auditLogTbody.innerHTML = '';
+        state.logs.forEach(function (entry) {
+          var tr = document.createElement('tr');
+
+          var tdTime = document.createElement('td');
+          tdTime.className = 'py-1.5 px-2 font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap';
+          tdTime.textContent = entry.time;
+
+          var tdStaff = document.createElement('td');
+          tdStaff.className = 'py-1.5 px-2 font-medium text-[var(--foreground)] whitespace-nowrap';
+          tdStaff.textContent = entry.staff;
+
+          var tdAction = document.createElement('td');
+          tdAction.className = 'py-1.5 px-2 whitespace-nowrap';
+          var badge = document.createElement('span');
+          if (entry.type === 'block') {
+            badge.className = 'inline-block px-1.5 py-0.5 rounded font-bold text-[var(--error)] bg-[var(--content)] border border-[var(--error)]';
+          } else if (entry.type === 'unresolved') {
+            badge.className = 'inline-block px-1.5 py-0.5 rounded font-bold text-[var(--warning)] bg-[var(--content)] border border-[var(--warning)]';
+          } else if (entry.type === 'info' || entry.type === 'solved') {
+            badge.className = 'inline-block px-1.5 py-0.5 rounded font-semibold text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)]';
+          } else {
+            badge.className = 'inline-block px-1.5 py-0.5 rounded font-semibold text-[var(--success)] bg-[var(--content)] border border-[var(--card-border)]';
+          }
+          badge.textContent = entry.actionLabel;
+          tdAction.appendChild(badge);
+
+          var tdTarget = document.createElement('td');
+          tdTarget.className = 'py-1.5 px-2 text-[var(--foreground)] min-w-[120px]';
+          tdTarget.textContent = entry.targetText;
+
+          tr.appendChild(tdTime);
+          tr.appendChild(tdStaff);
+          tr.appendChild(tdAction);
+          tr.appendChild(tdTarget);
+          el.auditLogTbody.appendChild(tr);
+        });
+      }
+
+      // ==========================================
+      // 6. モバイル表示切替 ＆ 保護状態制御
+      // ==========================================
+      function syncMobilePaneVisibility() {
+        if (state.mobileView === 'detail' || isCurrentStaffRetired()) {
+          el.listPane.classList.add('hidden', 'lg:block');
+          el.detailPane.classList.remove('hidden');
+        } else {
+          el.listPane.classList.remove('hidden');
+          el.detailPane.classList.add('hidden', 'lg:block');
+        }
+      }
+
+      function updateProtectionState() {
+        var shouldHideContent = false;
+        var overlayMode = null;
+
+        if (isCurrentStaffRetired()) {
+          shouldHideContent = true;
+          overlayMode = 'retired';
+        } else if (state.autoMaskedReason) {
+          shouldHideContent = true;
+          overlayMode = state.autoMaskedReason;
+        } else if (state.manualMosaic) {
+          shouldHideContent = true;
+          overlayMode = 'manual';
+        } else if (state.holdMode && !state.isHoldingReveal) {
+          shouldHideContent = true;
+          overlayMode = 'hold';
+        }
+
+        if (shouldHideContent) {
+          el.answerContent.classList.remove('clear-secret');
+          el.answerContent.classList.add('blurred-secret');
+          el.maskOverlay.classList.remove('hidden');
+
+          if (overlayMode === 'retired') {
+            el.maskIcon.textContent = '🚫';
+            el.maskTitle.textContent = 'アクセス権限がありません';
+            el.maskDesc.textContent = '利用停止アカウントのため閲覧できません。継続利用が必要な場合は本社・管理担当者へお問い合わせください。';
+            el.btnUnlockMask.classList.add('hidden');
+          } else if (overlayMode === 'expired') {
+            el.maskIcon.textContent = '⏱️';
+            el.maskTitle.textContent = '離席保護のため画面を非表示にしました';
+            el.maskDesc.textContent = '一定時間操作がなかったため安全のため非表示にしました。続きを見る場合は下のボタンを押してください。';
+            el.btnUnlockMask.classList.remove('hidden');
+          } else if (overlayMode === 'screenshot' || overlayMode === 'blur') {
+            el.maskIcon.textContent = '🛡️';
+            el.maskTitle.textContent = '画面保護のため一時的に非表示にしました';
+            el.maskDesc.textContent = '別画面への切り替え等を検知したため保護しています。業務に戻る場合はタップしてください。';
+            el.btnUnlockMask.classList.remove('hidden');
+          } else if (overlayMode === 'manual') {
+            el.maskIcon.textContent = '📸';
+            el.maskTitle.textContent = 'スクショ検知モザイク実演中';
+            el.maskDesc.textContent = 'PrintScreenキーや別ウィンドウ切替時に0.1秒で画面が隠れる状態のデモです。';
+            el.btnUnlockMask.classList.remove('hidden');
+          } else if (overlayMode === 'hold') {
+            el.maskIcon.textContent = '👆';
+            el.maskTitle.textContent = '長押し表示モード中';
+            el.maskDesc.textContent = '上の青いボタンを押し続けている間だけ文字が見えます（スマホでスクショを押そうと指を離すと隠れます）。';
+            el.btnUnlockMask.classList.add('hidden');
+          }
+        } else {
+          el.answerContent.classList.remove('blurred-secret');
+          el.answerContent.classList.add('clear-secret');
+          el.maskOverlay.classList.add('hidden');
+        }
+
+        el.mosaicBtnLabel.textContent = state.manualMosaic
+          ? '📸 モザイク実演中（解除）'
+          : '📸 スクショ検知モザイク実演';
+
+        el.holdModeLabel.textContent = state.holdMode
+          ? '👁️ 長押し表示モード：ON'
+          : '👁️ 長押し表示モード：OFF';
+
+        if (state.holdMode && !isCurrentStaffRetired()) {
+          el.holdRevealBar.classList.remove('hidden');
+        } else {
+          el.holdRevealBar.classList.add('hidden');
+        }
+
+        syncMobilePaneVisibility();
+      }
+
+      function startTimer(seconds) {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+        }
+        state.timerSeconds = seconds;
+        state.timerInterval = setInterval(function () {
+          if (state.autoMaskedReason === 'expired' || isCurrentStaffRetired()) {
+            return;
+          }
+          state.timerSeconds -= 1;
+          if (state.timerSeconds <= 0) {
+            state.timerSeconds = 0;
+            clearInterval(state.timerInterval);
+            state.autoMaskedReason = 'expired';
+            addLog('info', '⏱️ 離席非表示', '60秒無操作で自動保護');
+            updateProtectionState();
+          }
+        }, 1000);
+      }
+
+      // ==========================================
+      // 7. リスト絞り込み・描画＆回答表示
+      // ==========================================
+      function getFilteredItems() {
+        var q = state.searchQuery.trim().toLowerCase();
+        return KNOWLEDGE_BASE.filter(function (item) {
+          var catOk = state.activeCategory === 'all' || item.categories.indexOf(state.activeCategory) !== -1;
+          if (!catOk) {
+            return false;
+          }
+          if (!q) {
+            return true;
+          }
+          var haystack = (
+            item.title +
+            ' ' +
+            item.quickTalk +
+            ' ' +
+            item.steps.join(' ') +
+            ' ' +
+            item.keywords.join(' ')
+          ).toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function renderQuestionList() {
+        var items = getFilteredItems();
+        el.listCount.textContent = items.length + '件';
+        el.questionList.innerHTML = '';
+
+        if (items.length === 0) {
+          var emptyBox = document.createElement('div');
+          emptyBox.className = 'rounded-lg border border-dashed border-[var(--border)] bg-[var(--content)] p-4 text-center space-y-2';
+          var p = document.createElement('p');
+          p.className = 'text-xs text-[var(--muted-foreground)]';
+          p.textContent = '該当する定型Q&Aが見つかりませんでした。';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer';
+          btn.textContent = '入力した内容でAIマニュアル検索する';
+          btn.addEventListener('click', function () {
+            var q = el.qaInput.value.trim();
+            if (q) {
+              var matched = buildFallbackKnowledge(q);
+              displayKnowledge(matched, q, true);
+            }
+          });
+          emptyBox.appendChild(p);
+          emptyBox.appendChild(btn);
+          el.questionList.appendChild(emptyBox);
+          return;
+        }
+
+        items.forEach(function (item) {
+          var isSelected = state.currentKnowledge && state.currentKnowledge.id === item.id && !state.customQueryText;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isSelected
+            ? 'w-full text-left rounded-xl border-2 border-[var(--primary)] bg-[var(--content)] p-3 transition cursor-pointer space-y-1'
+            : 'w-full text-left rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] p-3 transition cursor-pointer space-y-1';
+
+          var topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+
+          var catBadge = document.createElement('span');
+          catBadge.className = 'text-xs font-semibold text-[var(--muted-foreground)]';
+          catBadge.textContent = item.categoryLabel;
+
+          var arrow = document.createElement('span');
+          arrow.className = 'text-xs font-bold text-[var(--primary)]';
+          arrow.textContent = isSelected ? '表示中' : '見る ›';
+
+          topRow.appendChild(catBadge);
+          topRow.appendChild(arrow);
+
+          var titleEl = document.createElement('div');
+          titleEl.className = 'text-xs sm:text-sm font-bold text-[var(--foreground)] leading-snug';
+          titleEl.textContent = item.title;
+
+          btn.appendChild(topRow);
+          btn.appendChild(titleEl);
+
+          btn.addEventListener('click', function () {
+            displayKnowledge(item, null, true);
+          });
+
+          el.questionList.appendChild(btn);
+        });
+      }
+
+      function appendFollowUpTurn(followItem, chipBtn) {
+        if (isCurrentStaffRetired()) {
+          showToast('アクセス権限がないため閲覧できません');
+          updateProtectionState();
+          return;
+        }
+        if (chipBtn) {
+          chipBtn.disabled = true;
+          chipBtn.className = 'px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] opacity-60 cursor-default';
+        }
+
+        var turnWrap = document.createElement('div');
+        turnWrap.className = 'space-y-2.5 pt-2 border-t border-dashed border-[var(--card-border)]';
+
+        // MGR追加相談吹き出し（右寄せ）
+        var mgrRow = document.createElement('div');
+        mgrRow.className = 'flex justify-end';
+        var mgrBubble = document.createElement('div');
+        mgrBubble.className = 'max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--primary)] text-[var(--primary-foreground)] px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-sm';
+        mgrBubble.textContent = followItem.q;
+        mgrRow.appendChild(mgrBubble);
+
+        // AI秘書追加回答カード（左寄せ）
+        var botRow = document.createElement('div');
+        botRow.className = 'flex items-start gap-2';
+        var avatar = document.createElement('div');
+        avatar.className = 'shrink-0 w-7 h-7 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] flex items-center justify-center text-xs font-bold mt-0.5';
+        avatar.textContent = 'AI';
+
+        var botCard = document.createElement('div');
+        botCard.className = 'flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-[var(--border)] bg-[var(--content)] p-3 space-y-2 text-xs sm:text-sm text-[var(--foreground)]';
+
+        var botHead = document.createElement('div');
+        botHead.className = 'text-xs font-bold text-[var(--primary)]';
+        botHead.textContent = '🤖 AI秘書の追加アドバイス';
+
+        var botBody = document.createElement('p');
+        botBody.className = 'leading-relaxed';
+        botBody.textContent = followItem.a;
+
+        var botRef = document.createElement('div');
+        botRef.className = 'inline-block px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] font-medium';
+        botRef.textContent = '📂 参照：' + followItem.ref;
+
+        botCard.appendChild(botHead);
+        botCard.appendChild(botBody);
+        botCard.appendChild(botRef);
+        botRow.appendChild(avatar);
+        botRow.appendChild(botCard);
+
+        turnWrap.appendChild(mgrRow);
+        turnWrap.appendChild(botRow);
+        el.followupThread.appendChild(turnWrap);
+
+        renderWatermark();
+        startTimer(60);
+        addLog('view', '💬 追加相談', followItem.q);
+        turnWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function displayKnowledge(item, customQuery, switchToDetailOnMobile) {
+        if (isCurrentStaffRetired()) {
+          state.mobileView = 'detail';
+          showToast('アクセス権限がないため閲覧できません');
+          addLog('block', '🚫 退職者遮断', '不正閲覧試行を阻止：' + (customQuery || item.title));
+          updateProtectionState();
+          return;
+        }
+
+        state.currentKnowledge = item;
+        state.customQueryText = customQuery || null;
+        state.autoMaskedReason = null;
+        state.manualMosaic = false;
+        if (switchToDetailOnMobile) {
+          state.mobileView = 'detail';
+        }
+
+        el.answerCategory.textContent = item.categoryLabel;
+        el.answerSource.textContent = '⚡ サイボウズ過去スレ・事故報告書・社内方針から抽出';
+        el.answerQuestionTitle.textContent = customQuery
+          ? customQuery
+          : item.title;
+        el.answerGreeting.textContent = item.greeting;
+        el.answerQuickTalk.textContent = item.quickTalk;
+        el.answerMgrStandard.textContent = item.mgrStandard;
+        el.answerNgRule.textContent = item.ngRule;
+
+        // 引用バッジ（サイボウズ過去スレ・事故報告書・規定）
+        el.answerReferences.innerHTML = '';
+        (item.references || []).forEach(function (refText) {
+          var badge = document.createElement('div');
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)]';
+          badge.textContent = refText;
+          el.answerReferences.appendChild(badge);
+        });
+
+        // 3ステップ
+        el.answerSteps.innerHTML = '';
+        item.steps.forEach(function (stepText) {
+          var div = document.createElement('div');
+          div.className = 'rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed';
+          div.textContent = stepText;
+          el.answerSteps.appendChild(div);
+        });
+
+        // 1分で書ける報告書・回答メモ見本（初期は閉じた状態）
+        el.answerTemplateBox.classList.add('hidden');
+        el.btnToggleTemplate.textContent = '📝 1分で書ける「報告書・回答メモ見本」を開く ▼';
+        el.answerTemplateTitle.textContent = item.templateTitle || '報告書・連絡メモ 穴埋め見本';
+        el.answerTemplateText.textContent = item.templateText || '';
+
+        // 続けて相談チップ＋追加スレッドリセット
+        el.followupThread.innerHTML = '';
+        el.followupChips.innerHTML = '';
+        (item.followUps || []).forEach(function (followItem) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--primary)] transition cursor-pointer text-left';
+          chip.textContent = '＋ ' + followItem.q;
+          chip.addEventListener('click', function () {
+            appendFollowUpTurn(followItem, chip);
+          });
+          el.followupChips.appendChild(chip);
+        });
+
+        renderWatermark();
+        renderQuestionList();
+        startTimer(60);
+        updateProtectionState();
+
+        addLog('view', '👁️ 質問閲覧', customQuery || item.title);
+      }
+
+      function buildFallbackKnowledge(query) {
+        var lower = query.toLowerCase();
+        for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
+          var item = KNOWLEDGE_BASE[i];
+          for (var k = 0; k < item.keywords.length; k++) {
+            if (lower.indexOf(item.keywords[k]) !== -1) {
+              return item;
+            }
+          }
+        }
+        return {
+          id: 'general-fallback',
+          categories: ['all'],
+          categoryLabel: '🔍 社内事例・マニュアル検索',
+          source: 'FPマニュアル・過去事例 共通基準',
+          title: query,
+          greeting: 'お疲れ様です！その件、社内の事故報告書・マニュアル・サイボウズ過去スレを横断して確認します。デモ版では共通の初動手順をご案内しますね。',
+          references: [
+            '📂 サイボウズ過去スレ「MGR相談アーカイブ（横断検索対象）」',
+            '📄 FP事故報告書・対応事例データベース',
+            '📘 FP施設運営・労務管理マニュアル'
+          ],
+          quickTalk: '「※デモ版に未登録のご相談です。本番のAI相談秘書では、社内の大量の事故報告書・マニュアル・会社方針・サイボウズ過去事例から最適な判断基準と手順を即座に整理してお返しします。」',
+          steps: [
+            '【1. まず安全確認・事実整理】事故や労務相談の場合は、発生日時・関係者・現状の事実をメモに整理します。',
+            '【2. 社内規定・過去事例との照合】本番では上司の休みや予定を待たずに、社内の過去事例・規定の根拠ページ付きで回答を確認できます。',
+            '【3. 緊急・例外ラインの確認】人命や重大クレーム・規定外の補償判断に関わる場合は、即座に統括責任者へエスカレーションします。'
+          ],
+          mgrStandard: 'MGRの経験差に関わらず同じ品質で判断できるよう、ネットの一般論ではなく「FPとしての過去事例と方針」を必ず基準にします。',
+          templateTitle: '📝 上長・統括への一次相談メモ見本',
+          templateText: '【相談件名】' + query + '\n【発生日時・施設】〇月〇日 〇〇時頃 ／ 〇〇施設\n【事実・状況】\n【MGR側で確認したこと】\n【相談したい判断ポイント】',
+          ngRule: 'ネットの一般論だけで自社ルールを自己判断するのは厳禁。本番システムでは必ずFP社内方針・過去事例を優先参照します。',
+          followUps: [
+            {
+              q: '上司が休みの日に急ぎで判断が必要な時はどうすればいいですか？',
+              a: 'ケガ・救急・警察・高額補償に関わる場合は上司の休みを気にせず緊急連絡ラインへ即共有してください。それ以外の定型確認は社内マニュアルと過去事例を根拠に一次対応を進めてOKです。',
+              ref: 'FP施設責任者（MGR）権限ガイド「休日・緊急連絡ライン」'
+            },
+            {
+              q: '新しい相談事例として本部マニュアルに追加してほしい時は？',
+              a: '回答下部の「🤔 まだ解決しない」ボタンを1回押すだけで、質問内容が本部の改善リストへ自動蓄積され、統括責任者が回答を追記できます。',
+              ref: 'MGR相談AI秘書 運用ルール'
+            }
+          ],
+          keywords: []
+        };
+      }
+
+      // ==========================================
+      // 8. 検索・カテゴリ・フィードバック・管理者ドロワー結線
+      // ==========================================
+      el.qaInput.addEventListener('input', function () {
+        state.searchQuery = el.qaInput.value;
+        if (state.searchQuery.trim().length > 0) {
+          el.btnClearSearch.classList.remove('hidden');
+        } else {
+          el.btnClearSearch.classList.add('hidden');
+        }
+        if (!isCurrentStaffRetired()) {
+          state.mobileView = 'list';
+          syncMobilePaneVisibility();
+        }
+        renderQuestionList();
+      });
+
+      el.btnClearSearch.addEventListener('click', function () {
+        el.qaInput.value = '';
+        state.searchQuery = '';
+        el.btnClearSearch.classList.add('hidden');
+        if (!isCurrentStaffRetired()) {
+          state.mobileView = 'list';
+          syncMobilePaneVisibility();
+        }
+        renderQuestionList();
+        el.qaInput.focus();
+      });
+
+      el.qaForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = el.qaInput.value.trim();
+        if (!q) {
+          return;
+        }
+        var matched = buildFallbackKnowledge(q);
+        displayKnowledge(matched, q, true);
+      });
+
+      var tabButtons = el.categoryTabs.querySelectorAll('.cat-tab');
+      tabButtons.forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          state.activeCategory = tabBtn.getAttribute('data-cat');
+          tabButtons.forEach(function (b) {
+            var isAct = b.getAttribute('data-cat') === state.activeCategory;
+            b.className = isAct
+              ? 'cat-tab px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer'
+              : 'cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer';
+          });
+          state.mobileView = 'list';
+          renderQuestionList();
+          syncMobilePaneVisibility();
+        });
+      });
+
+      el.btnBackToList.addEventListener('click', function () {
+        state.mobileView = 'list';
+        syncMobilePaneVisibility();
+      });
+
+      // 1分で書ける報告書・回答メモ見本トグル
+      el.btnToggleTemplate.addEventListener('click', function () {
+        var isHidden = el.answerTemplateBox.classList.contains('hidden');
+        if (isHidden) {
+          el.answerTemplateBox.classList.remove('hidden');
+          el.btnToggleTemplate.textContent = '📝 報告書・回答メモ見本を閉じる ▲';
+        } else {
+          el.answerTemplateBox.classList.add('hidden');
+          el.btnToggleTemplate.textContent = '📝 1分で書ける「報告書・回答メモ見本」を開く ▼';
+        }
+      });
+
+      // 現場フィードバックボタン
+      el.btnFbSolved.addEventListener('click', function () {
+        var title = state.customQueryText || state.currentKnowledge.title;
+        showToast('👍 フィードバックありがとうございます！');
+        addLog('solved', '👍 解決済み', title);
+      });
+
+      el.btnFbUnresolved.addEventListener('click', function () {
+        var title = state.customQueryText || state.currentKnowledge.title;
+        showToast('📝 「改善してほしい」として本部の記録へ送りました');
+        addLog('unresolved', '🤔 未解決要望', title);
+      });
+
+      // 管理者ドロワー開閉
+      function openAdminDrawer() {
+        el.adminDrawerRoot.classList.remove('hidden');
+        el.adminDrawerRoot.setAttribute('aria-hidden', 'false');
+      }
+      function closeAdminDrawer() {
+        el.adminDrawerRoot.classList.add('hidden');
+        el.adminDrawerRoot.setAttribute('aria-hidden', 'true');
+      }
+
+      el.btnOpenAdmin.addEventListener('click', openAdminDrawer);
+      el.btnCloseAdmin.addEventListener('click', closeAdminDrawer);
+      el.drawerBackdrop.addEventListener('click', closeAdminDrawer);
+
+      // スタッフ切替・退職切替
+      el.staffSelect.addEventListener('change', function () {
+        var parts = el.staffSelect.value.split('|');
+        state.currentStaff = {
+          id: parts[0],
+          name: parts[1],
+          dept: parts[2]
+        };
+        renderWatermark();
+        renderEmploymentUI();
+
+        if (isCurrentStaffRetired()) {
+          showToast('🚫 退職アカウントのためアクセスを遮断しました');
+          addLog('block', '🚫 退職者遮断', state.currentStaff.dept + ' を自動拒否');
+        } else {
+          state.autoMaskedReason = null;
+          startTimer(60);
+          showToast('👤 ' + state.currentStaff.name + ' さんに切り替えました');
+          addLog('info', '👤 利用者切替', state.currentStaff.dept + '（在籍OK）');
+        }
+        updateProtectionState();
+      });
+
+      el.btnToggleEmployment.addEventListener('click', function () {
+        var staffId = state.currentStaff.id;
+        var nextStatus = isCurrentStaffRetired() ? 'active' : 'retired';
+        staffStatusMap[staffId] = nextStatus;
+        renderEmploymentUI();
+
+        if (nextStatus === 'retired') {
+          showToast('🚫 名簿を「退職」に変更したため1秒で遮断しました');
+          addLog('block', '🚫 退職切替遮断', '在籍→退職に変更し画面を強制ロック');
+        } else {
+          state.autoMaskedReason = null;
+          state.manualMosaic = false;
+          startTimer(60);
+          showToast('🟢 在籍中に戻しました（閲覧可能）');
+          addLog('info', '🟢 在籍復帰', '名簿ステータスを在籍中に変更');
+        }
+        updateProtectionState();
+      });
+
+      // ==========================================
+      // 9. 裏側の静かなセキュリティガード（コピー・印刷・切替・スクショ）
+      // ==========================================
+      function blockForbiddenAction(actionName, toastMsg) {
+        showToast(toastMsg || '社外秘のためコピーや印刷はできません');
+        addLog('block', '⚠️ ' + actionName, '回答エリアへの持ち出し操作を阻止');
+      }
+
+      ['contextmenu', 'copy', 'cut', 'selectstart', 'dragstart'].forEach(function (evtName) {
+        el.protectedBox.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          var labelMap = {
+            contextmenu: '右クリック',
+            copy: 'コピー操作',
+            cut: '切り取り操作',
+            selectstart: '文字選択',
+            dragstart: 'ドラッグ抽出'
+          };
+          blockForbiddenAction(
+            labelMap[evtName] || '禁止操作',
+            '社外秘保護のためコピー・文字選択はできません'
+          );
+        });
+      });
+
+      window.addEventListener('keydown', function (e) {
+        var key = (e.key || '').toLowerCase();
+        var isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+        if (e.key === 'Escape' && !el.adminDrawerRoot.classList.contains('hidden')) {
+          closeAdminDrawer();
+          return;
+        }
+
+        if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].indexOf(key) !== -1)) {
+          state.autoMaskedReason = 'screenshot';
+          updateProtectionState();
+          blockForbiddenAction('スクショ検知', 'スクショ操作を検知したため画面を保護しました');
+          return;
+        }
+
+        if (isCtrlOrCmd && key === 'c') {
+          e.preventDefault();
+          blockForbiddenAction('コピー(Ctrl/Cmd+C)', '社外秘のためテキストコピーはできません');
+        } else if (isCtrlOrCmd && key === 'p') {
+          e.preventDefault();
+          blockForbiddenAction('印刷(Ctrl/Cmd+P)', '社外秘のため印刷・PDF保存はできません');
+        } else if (isCtrlOrCmd && key === 's') {
+          e.preventDefault();
+          blockForbiddenAction('ページ保存(Ctrl/Cmd+S)', '画面のファイル保存はできません');
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        if (!state.autoMaskedReason && !isCurrentStaffRetired()) {
+          state.autoMaskedReason = 'blur';
+          updateProtectionState();
+          addLog('block', '⚠️ 画面離脱', '別画面切替により自動保護');
+        }
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && !state.autoMaskedReason && !isCurrentStaffRetired()) {
+          state.autoMaskedReason = 'blur';
+          updateProtectionState();
+          addLog('block', '⚠️ タブ切替', '非アクティブ化により自動保護');
+        }
+      });
+
+      // 管理者ドロワー内の実演ボタン群
+      el.btnTestCopy.addEventListener('click', function () {
+        blockForbiddenAction('コピー・印刷実演', '🚫 コピー・印刷ブロック作動（監査ログに記録済み）');
+      });
+
+      el.btnToggleMosaic.addEventListener('click', function () {
+        state.manualMosaic = !state.manualMosaic;
+        state.autoMaskedReason = null;
+        updateProtectionState();
+        if (state.manualMosaic) {
+          addLog('info', '📸 モザイク実演', '社長確認用に画面保護モザイクON');
+        }
+      });
+
+      el.btnToggleHoldMode.addEventListener('click', function () {
+        state.holdMode = !state.holdMode;
+        state.isHoldingReveal = false;
+        state.autoMaskedReason = null;
+        state.manualMosaic = false;
+        updateProtectionState();
+        addLog('info', state.holdMode ? '👁️ 長押しON' : '👁️ 長押しOFF', '表示モードを切替');
+      });
+
+      el.btnShortenTimer.addEventListener('click', function () {
+        if (isCurrentStaffRetired()) {
+          showToast('退職遮断中のためタイマーテストは在籍者で行ってください');
+          return;
+        }
+        state.autoMaskedReason = null;
+        state.manualMosaic = false;
+        updateProtectionState();
+        startTimer(5);
+        showToast('⏱️ 5秒後に自動で離席ロックがかかります');
+        addLog('info', '⏱️ 5秒テスト', '離席保護タイマーを残り5秒に設定');
+      });
+
+      // 長押し表示ボタン（PCマウス・スマホタッチ両対応）
+      function startHoldReveal(e) {
+        e.preventDefault();
+        state.isHoldingReveal = true;
+        updateProtectionState();
+      }
+      function endHoldReveal() {
+        if (state.isHoldingReveal) {
+          state.isHoldingReveal = false;
+          updateProtectionState();
+        }
+      }
+
+      el.btnHoldReveal.addEventListener('pointerdown', startHoldReveal);
+      el.btnHoldReveal.addEventListener('pointerup', endHoldReveal);
+      el.btnHoldReveal.addEventListener('pointerleave', endHoldReveal);
+      el.btnHoldReveal.addEventListener('pointercancel', endHoldReveal);
+      window.addEventListener('blur', endHoldReveal);
+
+      el.btnUnlockMask.addEventListener('click', function () {
+        if (isCurrentStaffRetired()) {
+          updateProtectionState();
+          return;
+        }
+        state.autoMaskedReason = null;
+        state.manualMosaic = false;
+        startTimer(60);
+        updateProtectionState();
+      });
+
+      el.watermarkOpacity.addEventListener('input', function () {
+        state.watermarkOpacity = Number(el.watermarkOpacity.value);
+        el.watermarkOpacityVal.textContent = state.watermarkOpacity + '%';
+        el.watermarkLayer.style.opacity = String(state.watermarkOpacity / 100);
+      });
+
+      // ==========================================
+      // 10. 初期起動
+      // ==========================================
+      renderEmploymentUI();
+      displayKnowledge(KNOWLEDGE_BASE[0], null, false);
+      setInterval(renderWatermark, 1000);
+    })();
+  </script>
+</body>
+</html>
