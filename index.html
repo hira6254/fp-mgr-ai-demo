@@ -126,7 +126,7 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <span id="staff-display-name" class="text-xs font-medium text-[var(--muted-foreground)] hidden sm:inline">
-          佐藤 健太 さん
+          〇〇施設 MGR・佐藤 健太 さん
         </span>
         <button id="btn-open-admin" type="button"
           title="管理者・社長実演メニューを開く"
@@ -408,10 +408,10 @@
           </div>
           <select id="staff-select"
             class="w-full text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
-            <option value="FP-018|佐藤 健太|〇〇施設 MGR">FP-018 佐藤 健太（〇〇施設 MGR）</option>
-            <option value="FP-042|鈴木 美咲|△△施設 MGR">FP-042 鈴木 美咲（△△施設 MGR）</option>
-            <option value="FP-001|本社管理プレビュー|統括本部">FP-001 本社管理プレビュー（統括本部）</option>
-            <option value="FP-099|退職 太郎|元施設 MGR（退職済）">FP-099 退職 太郎（元施設 MGR・退職済）</option>
+            <option value="〇〇施設 MGR|佐藤 健太">〇〇施設 MGR ／ 佐藤 健太</option>
+            <option value="△△施設 MGR|鈴木 美咲">△△施設 MGR ／ 鈴木 美咲</option>
+            <option value="統括本部|本社管理プレビュー">統括本部 ／ 本社管理プレビュー</option>
+            <option value="元施設 MGR（退職済）|退職 太郎">元施設 MGR（退職済） ／ 退職 太郎</option>
           </select>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -523,7 +523,7 @@
           <ul class="space-y-2 text-[var(--muted-foreground)] leading-relaxed">
             <li>
               <span class="font-bold text-[var(--foreground)]">👤 利用者の登録・停止：</span>
-              専用アプリのインストール不要。本社管理の名簿シートに社員番号と氏名を1行追加するだけで利用開始、退職時は名簿を「退職」に変えるだけで1秒遮断できます。
+              専用アプリのインストール不要。本社管理の名簿シートに所属（施設名）とフルネームを1行追加するだけで利用開始（社員番号は不要）、退職時は名簿を「退職」に変えるだけで1秒遮断できます。
             </li>
             <li>
               <span class="font-bold text-[var(--foreground)]">📂 データの登録方法（2段階）：</span>
@@ -845,15 +845,15 @@
       // 2. 状態管理
       // ==========================================
       var staffStatusMap = {
-        'FP-018': 'active',
-        'FP-042': 'active',
-        'FP-001': 'active',
-        'FP-099': 'retired'
+        '〇〇施設 MGR|佐藤 健太': 'active',
+        '△△施設 MGR|鈴木 美咲': 'active',
+        '統括本部|本社管理プレビュー': 'active',
+        '元施設 MGR（退職済）|退職 太郎': 'retired'
       };
 
       var state = {
         currentStaff: {
-          id: 'FP-018',
+          key: '〇〇施設 MGR|佐藤 健太',
           name: '佐藤 健太',
           dept: '〇〇施設 MGR'
         },
@@ -946,7 +946,7 @@
       // 4. ヘルパー（在籍確認・時刻・透かし・トースト）
       // ==========================================
       function isCurrentStaffRetired() {
-        return staffStatusMap[state.currentStaff.id] === 'retired';
+        return staffStatusMap[state.currentStaff.key] === 'retired';
       }
 
       function formatDateTime(date) {
@@ -981,7 +981,7 @@
         var nowStr = formatDateTime(new Date());
         var stampText =
           '社内専用 ｜ ' +
-          state.currentStaff.id +
+          state.currentStaff.dept +
           ' ' +
           state.currentStaff.name +
           ' ｜ ' +
@@ -999,7 +999,7 @@
       }
 
       function renderEmploymentUI() {
-        el.staffDisplayName.textContent = state.currentStaff.name + ' さん';
+        el.staffDisplayName.textContent = state.currentStaff.dept + '・' + state.currentStaff.name + ' さん';
         el.chatMgrSender.textContent = state.currentStaff.name + '（' + state.currentStaff.dept + '）';
         var retired = isCurrentStaffRetired();
         if (retired) {
@@ -1028,7 +1028,7 @@
 
         state.logs.unshift({
           time: nowStr,
-          staff: state.currentStaff.id + ' ' + state.currentStaff.name,
+          staff: state.currentStaff.name + '（' + state.currentStaff.dept + '）',
           type: type,
           actionLabel: actionLabel,
           targetText: targetText
@@ -1565,9 +1565,9 @@
       el.staffSelect.addEventListener('change', function () {
         var parts = el.staffSelect.value.split('|');
         state.currentStaff = {
-          id: parts[0],
-          name: parts[1],
-          dept: parts[2]
+          key: el.staffSelect.value,
+          dept: parts[0],
+          name: parts[1]
         };
         renderWatermark();
         renderEmploymentUI();
@@ -1585,9 +1585,9 @@
       });
 
       el.btnToggleEmployment.addEventListener('click', function () {
-        var staffId = state.currentStaff.id;
+        var staffKey = state.currentStaff.key;
         var nextStatus = isCurrentStaffRetired() ? 'active' : 'retired';
-        staffStatusMap[staffId] = nextStatus;
+        staffStatusMap[staffKey] = nextStatus;
         renderEmploymentUI();
 
         if (nextStatus === 'retired') {
