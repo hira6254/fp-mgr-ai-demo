@@ -163,7 +163,7 @@
               </span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] truncate">
-              ファインプランニング 施設責任者サポート（ダミーデータのみ）
+              ファインプランニング 施設責任者・現場サポート｜最新の会社見解・対応手順・申請ルール（ダミーデータのみ）
             </p>
           </div>
         </div>
@@ -209,6 +209,20 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
+          <nav aria-label="デモ画面切替" class="flex items-center gap-1 flex-wrap text-[11px]">
+            <a href="./expense.html"
+              class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-medium text-[var(--primary)] transition whitespace-nowrap">
+              ① 経費精算デモ
+            </a>
+            <a href="./leave.html"
+              class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-medium text-[var(--primary)] transition whitespace-nowrap">
+              ② 有休申請デモ
+            </a>
+            <a href="./proposals.html"
+              class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap">
+              一覧
+            </a>
+          </nav>
           <span id="paste-grace-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--success)] bg-[var(--content)] text-[11px] font-bold text-[var(--success)]">
             <span id="paste-grace-text">🔓 サイボウズ貼付用に画面切替ロックを猶予中</span>
             <button id="btn-end-paste-grace" type="button"
@@ -317,7 +331,7 @@
       <form id="qa-form" class="flex items-center gap-2">
         <div class="relative flex-1 min-w-0">
           <input id="qa-input" type="text"
-            placeholder="話し言葉で相談OK（例：服にコーヒー、バイトが飛んだ、103万、水漏れ…）"
+            placeholder="話し言葉で相談OK（例：キャストがケガ、契約の質問、所得税、経費の申請方法、服にコーヒー…）"
             class="w-full pl-3.5 pr-9 py-2.5 sm:py-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           <button id="btn-clear-search" type="button" aria-label="検索をクリア"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
@@ -353,6 +367,10 @@
           class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
           👥 バイト労務・給与
         </button>
+        <button type="button" data-cat="apply"
+          class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          📝 申請・社内ルール
+        </button>
         <button type="button" data-cat="policy"
           class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
           📋 報告書・社内方針
@@ -374,7 +392,7 @@
             知りたい質問をタップ
           </h2>
           <span id="list-count" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
-            8件
+            12件
           </span>
         </div>
 
@@ -415,6 +433,16 @@
               </div>
               <span id="answer-source" class="text-xs text-[var(--primary)] font-semibold">
                 ⚡ サイボウズ過去スレ・事故報告書・社内方針から抽出
+              </span>
+            </div>
+
+            <!-- ✅ 最新版確認バッジ ＆ AI-MGR判断ラインバッジ -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="answer-latest-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)]">
+                ✅ 最新版（2026/12 本社確認済）
+              </span>
+              <span id="answer-judge-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--success)] bg-[var(--content)] text-[var(--success)]">
+                🟢 会社見解・手順に沿って対応OK
               </span>
             </div>
 
@@ -831,6 +859,7 @@
               class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)]">
               <option value="accident">🚨 事故・破損</option>
               <option value="labor">👥 バイト労務・給与</option>
+              <option value="apply">📝 申請・社内ルール</option>
               <option value="policy">📋 報告書・社内方針</option>
               <option value="mgr">🤝 MGR判断・指導</option>
             </select>
@@ -1081,15 +1110,22 @@
       var SYNONYM_GROUPS = [
         { terms: ['コーヒー', '珈琲', 'お茶', 'ジュース', '飲み物', 'ワイン', 'スープ', '汁', 'シミ', 'しみ', 'スーツ', 'ジャケット', 'クリーニング代', '汚した', 'こぼした', '汚損', '弁償'], targetId: 'clothing-stain' },
         { terms: ['壊れた', '割れた', '破損', '水漏れ', '漏水', '停電', '故障', '扉', 'カギ', '鍵', '修理', 'イス', '椅子', '机', '設備', '備品'], targetId: 'equipment-damage' },
+        { terms: ['キャストがケガ', 'ケガ', 'けが', '怪我', 'やけど', '火傷', '労災', '病院', '受診', '健康保険証', '出血', '捻挫', '転倒', '業務中', '救急'], targetId: 'cast-work-injury' },
+        { terms: ['クライアント', '取引先', '契約', '契約条件', '料金', '単価', '値引き', '見積', '業務範囲', '範囲外', '即答', '上長に聞く'], targetId: 'client-contract-inquiry' },
         { terms: ['有給', '有休', '年休', '休暇', 'バイトの休み', '何日残ってる'], targetId: 'parttime-paid-leave' },
         { terms: ['103万', '130万', '106万', '扶養の壁', '年収の壁', 'wワーク', 'ダブルワーク', '掛け持ち', '源泉', '所得税', '税金', '扶養', '年末調整'], targetId: 'parttime-income-tax' },
         { terms: ['始末書', '顛末書', '事故報告', '報告書', 'レポート', '書き方', '提出期限'], targetId: 'incident-report-rule' },
         { terms: ['休日連絡', '電話していい', '上司が休み', '緊急連絡', '統括に電話', '判断に迷う', '赤ライン', 'エスカレーション'], targetId: 'mgr-escalation-line' },
         { terms: ['バックレ', '飛んだ', 'とんだ', '無断', '寝坊', '連絡つかない', '当日欠勤', 'ドタキャン', '急な休み', 'シフト穴'], targetId: 'shift-sudden-absence' },
-        { terms: ['ベテラン', '年上', 'お局', '反発', '逆ギレ', '言いにくい', '注意しづらい', '叱り方', '指導', '教育'], targetId: 'staff-coaching' }
+        { terms: ['ベテラン', '年上', 'お局', '反発', '逆ギレ', '言いにくい', '注意しづらい', '叱り方', '指導', '教育'], targetId: 'staff-coaching' },
+        { terms: ['経費', '領収書', 'レシート', '交通費', 'icカード', 'スイカ', 'パスモ', '定期区間', '新幹線', '宿泊', '旅費', '雑費', 'fpスマイル', 'お菓子', 'お茶菓子', '精算', 'インボイス', '適格請求書', '申請方法', '申請ルール', 'マニュアル', '最新'], targetId: 'expense-apply-rule' },
+        { terms: ['有休申請', '有給申請', '有休の申請', '有給の申請', '届出', '備品購入', 'シフト変更', '応援申請', '常勤', '申請方法', '申請ルール', 'マニュアル', '最新'], targetId: 'leave-apply-rule' }
       ];
 
       var VOICE_SAMPLE_PHRASES = [
+        'キャストが業務中にケガをした',
+        'クライアントに契約の質問をされた',
+        '経費精算と有休の申請ルール',
         '服にコーヒーこぼした',
         'バイトが飛んだ',
         '103万の扶養の壁',
@@ -1098,7 +1134,7 @@
       ];
 
       // ==========================================
-      // 2. FP施設責任者（MGR）向け 相談Q&Aダミーデータ（8件保持）
+      // 2. FP施設責任者（MGR）向け 相談Q&Aダミーデータ（12件）
       // ==========================================
       var KNOWLEDGE_BASE = [
         {
@@ -1106,6 +1142,9 @@
           categories: ['accident', 'popular'],
           categoryLabel: '🚨 事故・破損',
           source: 'FP事故対応マニュアル・過去事例集（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.4（2026/12 本社確認済）',
+          escalationLevel: 'yellow',
+          escalationBadge: '🟡 一次対応のうえ当日中に上長へ報告（現金即決NG）',
           title: '【衣類の汚損】お客様の衣類を汚してしまった時の初期対応と補償・クリーニング手順',
           greeting: 'お疲れ様です！衣類の汚損は初期対応の早さと丁寧さでクレーム化を防げます。サイボウズ過去スレと事故報告書の解決事例から、今すぐ動くべき手順をまとめました。',
           references: [
@@ -1142,6 +1181,9 @@
           categories: ['accident', 'popular'],
           categoryLabel: '🚨 事故・破損',
           source: 'FP施設管理・事故報告書事例（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.3（2026/12 本社確認済）',
+          escalationLevel: 'yellow',
+          escalationBadge: '🟡 安全確保・使用停止のうえ当日報告（緊急故障は即連絡）',
           title: '【備品の破損】施設内の備品・設備が破損した時の安全確保と修理・報告フロー',
           greeting: 'お疲れ様です！備品破損はまず「お客様の安全確保」が最優先です。過去の修理手配事例と報告フローをまとめましたので、この順番で落ち着いて進めましょう。',
           references: [
@@ -1178,6 +1220,9 @@
           categories: ['labor', 'popular'],
           categoryLabel: '👥 バイト労務・給与',
           source: 'FPアルバイト労務管理ガイド（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.4（2026/12 本社確認済）',
+          escalationLevel: 'green',
+          escalationBadge: '🟢 現場MGR対応OK（残日数は労務表で確認して回答）',
           title: '【有給休暇】アルバイトから「有給は何日ある？いつ使える？」と質問された時の対応',
           greeting: 'お疲れ様です！アルバイトの有給質問ですね。感覚で答えると後でトラブルになりやすいため、会社ルールに沿った「回答の型」をご用意しました。',
           references: [
@@ -1214,7 +1259,10 @@
           categories: ['labor', 'popular'],
           categoryLabel: '👥 バイト労務・給与',
           source: 'FP給与・労務Q&A集（デモ用サンプル）',
-          title: '【所得税・扶養】アルバイトから「所得税が引かれた・扶養の範囲は？」と相談された時',
+          latestBadge: '✅ 最新版 v2.5（2026/12 本社確認済）',
+          escalationLevel: 'green',
+          escalationBadge: '🟢 現場MGR対応OK（会社見解に沿って案内・断定保証はNG）',
+          title: '【所得税・扶養】キャスト・アルバイトから「所得税が引かれた・扶養の範囲は？」と相談された時の会社見解',
           greeting: 'お疲れ様です！年末やシフトが増えた月に非常によく来る相談です。ネットの古い情報に振り回されないよう、FPとしてお伝えする要点をまとめました。',
           references: [
             '📂 サイボウズ過去スレ「2025/11 扶養内希望スタッフの源泉徴収相談」',
@@ -1243,13 +1291,16 @@
               ref: 'サイボウズ過去スレ「扶養内シフト希望者の管理方法」'
             }
           ],
-          keywords: ['所得税', '税金', '扶養', '源泉', '控除', '年末調整', '掛け持ち', '給与', 'バイト', '103万']
+          keywords: ['所得税', '税金', '扶養', '源泉', '控除', '年末調整', '掛け持ち', '給与', 'バイト', 'キャスト', '103万']
         },
         {
           id: 'incident-report-rule',
           categories: ['policy', 'accident'],
           categoryLabel: '📋 報告書・社内方針',
           source: 'FP事故報告書 作成ルール（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.2（2026/12 本社確認済）',
+          escalationLevel: 'yellow',
+          escalationBadge: '🟡 一次報を最優先で提出（詳細は後から追記OK）',
           title: '【事故報告書】事故・トラブル発生時、いつまでに何を書いて提出するか（作成ポイント）',
           greeting: 'お疲れ様です！事故報告書は「完璧な作文」を待って提出が遅れるのが一番もったいないです。過去の上長指摘ポイントを踏まえた作成のコツを整理しました。',
           references: [
@@ -1286,6 +1337,9 @@
           categories: ['policy', 'mgr'],
           categoryLabel: '🤝 MGR判断・指導',
           source: 'FP施設責任者（MGR）権限ガイド（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.4（2026/12 本社確認済）',
+          escalationLevel: 'red',
+          escalationBadge: '🔴 赤ライン該当時：休日・夜間も上長へ即連絡',
           title: '【上司への相談・緊急連絡ライン】MGR判断で進めてよい範囲と、休日でも即連絡すべき基準',
           greeting: 'お疲れ様です！「上司が休みなのに連絡していいのかな…」と迷う時が一番ストレスですよね。どこまで自分で決めてよくて、どこから即連絡すべきかの線引きを明確にしました。',
           references: [
@@ -1322,6 +1376,9 @@
           categories: ['labor', 'mgr'],
           categoryLabel: '👥 バイト労務・給与',
           source: 'FPシフト運営・過去相談事例（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.3（2026/12 本社確認済）',
+          escalationLevel: 'yellow',
+          escalationBadge: '🟡 一次対応＋安否確認・記録（連絡不通が続く時は上長相談）',
           title: '【急な欠勤・シフト不足】アルバイトの当日欠勤や無断欠勤が出た時の初動と記録',
           greeting: 'お疲れ様です！当日の欠勤は一番焦りますが、手順が決まっていれば慌てずに済みます。無断欠勤時の安全確認とシフト立て直しの流れをまとめました。',
           references: [
@@ -1358,6 +1415,9 @@
           categories: ['mgr'],
           categoryLabel: '🤝 MGR判断・指導',
           source: 'FPマネジメント事例集（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.1（2026/12 本社確認済）',
+          escalationLevel: 'green',
+          escalationBadge: '🟢 現場MGR対応OK（会社方針・安全基準を主語に案内）',
           title: '【スタッフ指導・声かけ】年齢や経験が違うアルバイトへ注意・指導する時の伝え方',
           greeting: 'お疲れ様です！年上やベテランのスタッフへの伝え方は、経験を積んだMGRでも悩むポイントです。角を立てずに会社基準を守ってもらう実践フレーズをまとめました。',
           references: [
@@ -1388,6 +1448,162 @@
             }
           ],
           keywords: ['指導', '注意', '年上', '年齢', '経験', '声かけ', '教育', 'マネジメント', 'mgr', 'ベテラン']
+        },
+        {
+          id: 'cast-work-injury',
+          categories: ['accident', 'popular'],
+          categoryLabel: '🚨 事故・破損',
+          source: 'FP労災・安全対応マニュアル（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.5（2026/12 本社確認済）',
+          escalationLevel: 'red',
+          escalationBadge: '🔴 ケガ発生：安全確保のうえ当日中に上長・労務へ連絡',
+          title: '【業務中のケガ・労災】キャストが業務中にケガをした時の初動・病院受診・労災対応手順',
+          greeting: 'お疲れ様です！キャストのケガは「安全確保と適切な受診案内」が最優先です。慌てて健康保険証を使わないよう、今すぐ動くべき3ステップをまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「業務中のケガ・やけど初動と労災窓口共有」',
+            '📘 FP安全・労災対応マニュアル 第1章「受診時の案内ルール」',
+            '📄 社内労務連絡フロー（労災様式・報告手順）'
+          ],
+          quickTalk: '「大丈夫？ まずは作業を止めて応急処置・安全確保をするね。業務中のケガだから、病院では『健康保険証は出さず、仕事中のケガ（労災）です』と窓口で伝えてね。会社の労務と上長にも今日中にすぐ連携するから安心して受診してね。」',
+          steps: [
+            '【1. 安全確保・応急処置（重傷時は迷わず119番）】出血・やけど・打撲・骨折の疑いなど、意識や呼吸を確認し二次被害を防ぐ。重傷・急変時は自己判断で様子見せず即救急要請する。',
+            '【2. 病院受診時は「仕事中のケガ（労災）」と必ず伝える】個人の健康保険証は使わず、受付で労災扱いと申告してもらう（労災指定医療機関かどうかの確認と領収書・明細の保管を案内する）。',
+            '【3. 上長・労務窓口へ即時報告＆労災書類手続き】発生日時・場所・受傷部位・状況・受診予定先を当日中に報告し、労災様式（様式5号・7号等）の提出手順は本社労務の案内に従う。'
+          ],
+          mgrStandard: 'MGR判断基準：ケガの大小に関わらず「本人任せにして報告しない」「とりあえず健康保険で処理してもらう」のが最大の労務リスクです。安全確保＋労災案内＋当日中の報告が全MGR共通の正解です。',
+          templateTitle: '📝 そのまま使える「キャストケガ・労災 一次報告メモ」作成',
+          templateText: '【発生日時・施設】〇月〇日 〇〇時頃 ／ 〇〇施設\n【対象キャスト】〇〇さん\n【ケガの状況・部位】〇〇作業中に〇〇（応急処置済・受診予定先：〇〇）\n【健康保険証不使用の案内】済（労災申告を案内済）',
+          ngRule: '業務中のケガで「自分の健康保険証を使っておいて」と案内する（労災隠し・切替トラブルの原因）、または重傷時に上長確認を待って救急要請を遅らせるのは絶対NGです。',
+          followUps: [
+            {
+              q: '病院から発行された領収書や診断書はどう扱えばいいですか？',
+              a: '原本を必ず保管してもらうよう案内してください。労災指定医療機関か非指定医療機関かによって提出様式や立て替え精算の手順が異なるため、領収書・診療明細書・受診先名を添えて本社労務窓口へ連携します（※具体的な提出期限は社内労務ガイド最新版を確認してください）。',
+              ref: 'FP安全・労災対応マニュアル「受診書類の保管と提出」'
+            },
+            {
+              q: 'キャストがうっかり個人の健康保険証を使って受診してしまった場合は？',
+              a: '焦らずまず当日中に上長・本社労務窓口へ報告してください。病院側での切替や保険者への手続きが必要になるケースがあるため、領収書・保険証情報・受診日時を控えて労務の指示を仰いでください。',
+              ref: 'サイボウズ過去スレ「健康保険証で誤受診した際の切替手順」'
+            }
+          ],
+          keywords: ['キャスト', 'ケガ', 'けが', '怪我', 'やけど', '火傷', '労災', '病院', '受診', '健康保険証', '救急', '業務中', '事故']
+        },
+        {
+          id: 'client-contract-inquiry',
+          categories: ['mgr', 'policy', 'popular'],
+          categoryLabel: '🤝 MGR判断・指導',
+          source: 'FP営業・契約コンプライアンス指針（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.3（2026/12 本社確認済）',
+          escalationLevel: 'red',
+          escalationBadge: '🔴 現場での即答NG：上長へエスカレーションすべき事案',
+          title: '【クライアント契約質問】取引先から契約条件・料金・業務範囲外の相談をされた時の対応（上長へ繋ぐ基準）',
+          greeting: 'それは現場で回答せず、上長に聞くべき事案だね！契約条件や料金、業務範囲外のお願いをその場で約束すると会社全体のリスクになります。取引先の印象を下げないスマートな預かり方をまとめました。',
+          references: [
+            '📂 サイボウズ過去スレ「クライアントからの契約・単価相談の切り返し」',
+            '📘 FP営業・契約コンプライアンス指針「現場回答NGライン」',
+            '📄 MGR権限・エスカレーション基準表'
+          ],
+          quickTalk: '「ご相談ありがとうございます！契約条件・料金・業務範囲に関わる大切な内容ですので、私の一存で曖昧にお答えしないよう、必ず上長（本社担当）に正確に確認したうえで改めてご回答いたします。ご希望の回答時期や詳細だけメモさせていただけますでしょうか。」',
+          steps: [
+            '【1. その場でOK・NGや金額を即答しない】「たぶん大丈夫です」「今回はサービスします」などの口約束は厳禁。丁寧に一度預かる姿勢を示す。',
+            '【2. 質問内容・希望時期・背景をそのままメモ】「誰から／どの案件・契約について／何を希望しているか／いつまでに回答が必要か」を事実のまま書き留める。',
+            '【3. 3行サマリーで上長・本社担当へエスカレーション】下の「報告メモメーカー」を使い、当日中にサイボウズまたは規定ルートで上長へ共有して回答方針を仰ぐ。'
+          ],
+          mgrStandard: 'MGR判断基準：「お客様を待たせたくないから」と現場で契約やお金の約束をするのが一番危険です。AI-MGRの判定通り「それは現場で回答せず、上長に聞くべき事案」と割り切って丁寧に繋ぐのがプロの施設責任者です。',
+          templateTitle: '📝 そのまま使える「クライアント契約質問 上長相談メモ」作成',
+          templateText: '【施設名／取引先ご担当者】〇〇施設 ／ 〇〇様\n【ご質問・ご要望内容】契約条件／料金／業務範囲外のご相談内容\n【先方の希望回答時期】〇月〇日頃まで（一次預かり済・未回答）',
+          ngRule: '上長の確認前に「できます」「値下げします」「契約書に含まれています」と現場で即答・約束するのは絶対NGです。',
+          followUps: [
+            {
+              q: '「値引きできないの？」「今すぐ単価の目安だけ教えて」と聞かれた時は？',
+              a: '「料金や単価は契約条件および人員体制とあわせて本社で正式に算出する決まりになっております。誤った目安をお伝えしないためにも、条件を確認の上で責任者・担当より正式にご案内いたします」とお伝えし、希望規模や時期だけヒアリングしてください。',
+              ref: 'FP営業・契約コンプライアンス指針「料金・値引き相談対応」'
+            },
+            {
+              q: '現場で突然「ついでに契約外の作業もやってほしい」と頼まれた場合は？',
+              a: '安全面や人員・保険適用にも関わるため、即承諾せず「ご要望はありがたく伺いますが、通常の契約範囲外となるため安全・契約面の確認が必要です。すぐ上長に相談して可否をご連絡いたします」と丁寧にお預かりしてください。',
+              ref: 'サイボウズ過去スレ「突発の業務範囲外依頼への対応例」'
+            }
+          ],
+          keywords: ['クライアント', '取引先', '契約', '契約条件', '料金', '単価', '値引き', '見積', '業務範囲', '範囲外', 'エスカレーション', '上長', '即答']
+        },
+        {
+          id: 'expense-apply-rule',
+          categories: ['apply', 'policy', 'popular'],
+          categoryLabel: '📝 申請・社内ルール',
+          source: 'FP経理・経費精算マニュアル最新版（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.6（2026/12 本社確認済）',
+          escalationLevel: 'green',
+          escalationBadge: '🟢 ルール通り申請OK（迷う出費のみ事前相談）',
+          title: '【申請方法：経費精算ルール】他店舗応援の交通費・旅費・雑費（FPスマイル等）の申請手順と締切',
+          greeting: 'お疲れ様です！経費精算の最新申請ルールですね。書類の差し戻しを防ぐため、交通費・旅費・FPスマイルお茶菓子代などの準備物と提出手順をまとめました。',
+          references: [
+            '📂 サイボウズ「経費精算・最新提出フォーマット案内」',
+            '📘 FP経理・経費精算マニュアル（交通費・旅費・雑費）',
+            '📄 社内最新規程シート（上限額・締切日カレンダー）'
+          ],
+          quickTalk: '「他店舗応援の交通費はICカード利用履歴のスクショや応援先選択（定期区間は自動控除）、新幹線・宿泊やFPスマイルお茶菓子代は宛名・適格請求書（インボイス）・軽減8%表記のある領収書を添えて指定Excelでまとめて提出します。迷う出費だけ事前に上長へ確認しましょう！」',
+          steps: [
+            '【1. 交通費（他店舗応援・移動）】利用日・出発〜到着区間・応援先を整理し、交通系ICの履歴スクリーンショット等を準備する（定期券区間は控除対象になるためルールに沿って除外する）。',
+            '【2. 旅費・雑費（新幹線・宿泊・FPスマイルお茶菓子代等）】領収書を受け取る際、宛名・日付・但し書き・金額内訳・適格請求書（インボイス登録番号）・軽減税率8%表記の有無を必ず確認する。',
+            '【3. 指定Excel・申請フォームへまとめて提出】科目ごとに整理して提出する（※具体的な上限金額・事前稟議ライン・毎月の提出締切日は必ず社内の最新規程シートで確認してください）。'
+          ],
+          mgrStandard: 'MGR判断基準：精算で差し戻しになりやすいのは「定期区間の控除漏れ」「領収書の宛名・税率表記漏れ」です。出費に迷うケースだけは購入前に一言上長へ相談すれば安全です。',
+          templateTitle: '📝 そのまま使える「経費精算・事前相談メモ」作成',
+          templateText: '【申請区分】他店舗応援交通費 ／ 旅費 ／ 雑費（FPスマイル等）\n【発生予定日・内容】〇月〇日 〇〇の件\n【確認したい点】領収書・上限枠・対象科目について確認希望',
+          ngRule: 'レシート・領収書の紛失後に自己申告だけで高額精算する、または定期区間を含めたまま重複請求するのはNGです。上限額や締切日は記憶に頼らず最新規程シートで確認してください。',
+          followUps: [
+            {
+              q: 'FPスマイルのお茶菓子代など雑費の領収書で気をつける点は？',
+              a: '食品の購入では消費税が軽減税率8%と標準税率10%で混在する場合があるため、税率区分と合計内訳が分かるレシート・領収書、および適格請求書（インボイス）表記の有無を確認して保管してください（※1回あたりの上限額は社内最新規程シートを確認してください）。',
+              ref: 'FP経理・経費精算マニュアル「雑費・軽減税率の確認」'
+            },
+            {
+              q: '定期券区間と重なるルートで他店舗へ応援に行った時は？',
+              a: '定期券でカバーされる区間は精算対象外（自動控除または差額のみ計上）となります。ICカードの履歴画面や乗り換えルート案内を添付する際、定期区間をメモで明記すると経理確認がスムーズです。',
+              ref: 'サイボウズ「他店舗応援の交通費精算Q&A」'
+            }
+          ],
+          keywords: ['経費', '精算', '領収書', 'レシート', '交通費', 'icカード', '定期区間', '新幹線', '宿泊', '旅費', '雑費', 'fpスマイル', 'お菓子', 'お茶菓子', 'インボイス', '適格請求書', '申請方法', '申請ルール', 'マニュアル', '最新', '締切']
+        },
+        {
+          id: 'leave-apply-rule',
+          categories: ['apply', 'labor', 'popular'],
+          categoryLabel: '📝 申請・社内ルール',
+          source: 'FP総務・労務 各種申請ガイド最新版（デモ用サンプル）',
+          latestBadge: '✅ 最新版 v2.4（2026/12 本社確認済）',
+          escalationLevel: 'green',
+          escalationBadge: '🟢 規定手順に沿って案内・承認OK',
+          title: '【申請方法：有休・各種届出ルール】常勤者・アルバイトの有休申請、シフト変更、備品購入の申請手順まとめ',
+          greeting: 'お疲れ様です！「誰が・どこから・いつまでに申請すればいい？」を1か所に整理しました。常勤者・アルバイトの有休申請やシフト変更、備品購入の基本動線はこちらです。',
+          references: [
+            '📂 サイボウズ「各種届出・申請ルート一覧（最新版）」',
+            '📘 FP総務・労務 申請ガイド（有休・シフト・備品）',
+            '📄 社内最新規程シート（申請期限・承認権限表）'
+          ],
+          quickTalk: '「有休は『残日数確認 → シフト事前相談 → 指定ルートから申請 → 責任者承認』の4ステップです。シフト変更や備品購入も、指定の届出先と承認ルートを通せば迷わず手続きできます。具体的な日数・期限・金額上限は必ず社内最新規程シートで確認しましょう！」',
+          steps: [
+            '【1. 有休申請（常勤者・アルバイト共通の基本動線）】まず勤怠・労務管理表で残日数を確認し、シフトに影響する日は早めにMGRへ事前相談 → 指定の申請フォームまたは書面で提出 → 責任者が確認・承認する。',
+            '【2. シフト変更・応援申請】急な変更や他店舗応援が必要な場合は、関係施設MGRおよび統括へ共有したうえで勤怠メモ・指定ルートへ反映する。',
+            '【3. 備品購入・その他届出】日常消耗品か例外・高額備品かを切り分け、購入前に承認ルートを確認する（※具体的な申請期限の日数や備品購入の金額上限は、必ず社内最新規程シートで確認してください）。'
+          ],
+          mgrStandard: 'MGR判断基準：口頭だけの「休みます」「買っておきます」は引き継ぎ漏れや承認トラブルのもとです。誰が・どこから・いつまでに申請するかの基本動線を毎回揃えて案内しましょう。',
+          templateTitle: '📝 そのまま使える「有休・各種申請 確認メモ」作成',
+          templateText: '【申請種別】有休申請 ／ シフト変更 ／ 応援 ／ 備品購入\n【対象者・施設】〇〇さん ／ 〇〇施設\n【希望日・内容】〇月〇日（事前シフト相談：済／確認中）',
+          ngRule: '未確認のまま有休の残日数や取得可否を断定したり、承認前に規定外・高額な備品を自己判断で購入するのはNGです。期限や上限額は最新規程シートを都度確認してください。',
+          followUps: [
+            {
+              q: '常勤者とアルバイトで有休の申請先やフローに違いはありますか？',
+              a: '基本の流れ（残日数確認→シフト相談→申請→承認）は共通ですが、勤怠システムや承認者ルートが異なる場合があります。対象者の雇用区分を確認し、最新の社内申請ルート一覧に沿って案内してください。',
+              ref: 'FP総務・労務 申請ガイド「雇用区分別の提出先」'
+            },
+            {
+              q: '施設で急に備品が壊れてすぐ買い替える必要がある場合は？',
+              a: '安全に直結する緊急時はまず使用停止を優先し、購入金額の承認ライン（権限表）を社内最新規程シートで確認したうえで、上長へ一言連絡してから手配を進めると安心です。',
+              ref: 'サイボウズ「緊急時の備品購入・承認メモ」'
+            }
+          ],
+          keywords: ['有休申請', '有給申請', '有休', '有給', '申請方法', '申請ルール', '届出', 'シフト変更', '応援申請', '備品購入', '常勤', 'アルバイト', 'マニュアル', '最新', '手順']
         }
       ];
 
@@ -1501,6 +1717,8 @@
         answerContent: document.getElementById('answer-content'),
         answerCategory: document.getElementById('answer-category'),
         answerSource: document.getElementById('answer-source'),
+        answerLatestBadge: document.getElementById('answer-latest-badge'),
+        answerJudgeBadge: document.getElementById('answer-judge-badge'),
         facilityContactCard: document.getElementById('facility-contact-card'),
         chatMgrSender: document.getElementById('chat-mgr-sender'),
         answerQuestionTitle: document.getElementById('answer-question-title'),
@@ -2069,6 +2287,16 @@
       // 9. 📝 30秒ポチポチ報告メモメーカー
       // ==========================================
       function getStatusOptionsForKnowledge(item) {
+        if (item && item.id === 'client-contract-inquiry') {
+          return ['即答せず上長確認と一次案内済', '先方の質問・期限をメモ済', '至急、上長から折り返し相談依頼'];
+        }
+        if (item && item.id === 'cast-work-injury') {
+          return ['応急処置・安全確保済', '病院受診中（労災扱い案内済）', '救急対応・至急上長連絡済'];
+        }
+        var isAccident = item && item.categories.indexOf('accident') !== -1;
+        if (item && item.categories.indexOf('apply') !== -1 && !isAccident) {
+          return ['申請手順を本人へ案内済', '提出書類・領収書を確認中', '例外ケースのため本部確認依頼'];
+        }
         var isLaborOrMgr = item && (item.categories.indexOf('labor') !== -1 || item.categories.indexOf('mgr') !== -1);
         if (isLaborOrMgr) {
           return ['現場シフト調整中', '本人へ確認中と一次回答済', '労務窓口の確認依頼'];
@@ -2177,6 +2405,10 @@
             ' ' +
             item.steps.join(' ') +
             ' ' +
+            (item.latestBadge || '') +
+            ' ' +
+            (item.escalationBadge || '') +
+            ' ' +
             (item.keywords || []).join(' ')
           ).toLowerCase();
           return haystack.indexOf(q) !== -1;
@@ -2216,8 +2448,8 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = isSelected
-            ? 'w-full text-left rounded-xl border-2 border-[var(--primary)] bg-[var(--content)] p-3 transition cursor-pointer space-y-1'
-            : 'w-full text-left rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] p-3 transition cursor-pointer space-y-1';
+            ? 'w-full text-left rounded-xl border-2 border-[var(--primary)] bg-[var(--content)] p-3 transition cursor-pointer space-y-1.5'
+            : 'w-full text-left rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] p-3 transition cursor-pointer space-y-1.5';
 
           var topRow = document.createElement('div');
           topRow.className = 'flex items-center justify-between gap-2';
@@ -2237,8 +2469,22 @@
           titleEl.className = 'text-xs sm:text-sm font-bold text-[var(--foreground)] leading-snug';
           titleEl.textContent = item.title;
 
+          var metaRow = document.createElement('div');
+          metaRow.className = 'flex flex-wrap items-center gap-1 pt-0.5';
+          var judgeMini = document.createElement('span');
+          if (item.escalationLevel === 'red') {
+            judgeMini.className = 'inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--error)] bg-[var(--card)] text-[var(--error)]';
+          } else if (item.escalationLevel === 'yellow') {
+            judgeMini.className = 'inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--warning)] bg-[var(--card)] text-[var(--warning)]';
+          } else {
+            judgeMini.className = 'inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--success)] bg-[var(--card)] text-[var(--success)]';
+          }
+          judgeMini.textContent = item.escalationBadge || '🟢 会社見解・手順に沿って対応OK';
+          metaRow.appendChild(judgeMini);
+
           btn.appendChild(topRow);
           btn.appendChild(titleEl);
+          btn.appendChild(metaRow);
 
           btn.addEventListener('click', function () {
             displayKnowledge(item, null, true);
@@ -2332,6 +2578,15 @@
 
         el.answerCategory.textContent = item.categoryLabel;
         el.answerSource.textContent = item.source ? ('⚡ ' + item.source) : '⚡ サイボウズ過去スレ・事故報告書・社内方針から抽出';
+        el.answerLatestBadge.textContent = item.latestBadge || '✅ 最新版（2026/12 本社確認済）';
+        el.answerJudgeBadge.textContent = item.escalationBadge || '🟢 会社見解・手順に沿って対応OK';
+        if (item.escalationLevel === 'red') {
+          el.answerJudgeBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--error)] bg-[var(--content)] text-[var(--error)]';
+        } else if (item.escalationLevel === 'yellow') {
+          el.answerJudgeBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--warning)] bg-[var(--content)] text-[var(--warning)]';
+        } else {
+          el.answerJudgeBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border border-[var(--success)] bg-[var(--content)] text-[var(--success)]';
+        }
         el.answerQuestionTitle.textContent = customQuery ? customQuery : item.title;
         el.answerGreeting.textContent = item.greeting;
         el.answerQuickTalk.textContent = item.quickTalk;
@@ -2411,6 +2666,9 @@
           categories: ['all'],
           categoryLabel: '🔍 社内事例・マニュアル検索',
           source: 'FPマニュアル・過去事例 共通基準',
+          latestBadge: '✅ 最新版確認対象（2026/12 社内規定基準）',
+          escalationLevel: 'yellow',
+          escalationBadge: '🟡 未登録の相談：自己判断せず上長・本部へ確認',
           title: query,
           greeting: 'お疲れ様です！その件、社内の事故報告書・マニュアル・サイボウズ過去スレを横断して確認します。デモ版では共通の初動手順をご案内しますね。',
           references: [
@@ -2994,7 +3252,7 @@
       }
 
       function exportKnowledgeCsv() {
-        var headers = ['ID', 'カテゴリ', '質問タイトル', '結論・初期対応', '手順', 'MGR判断基準', 'NGルール'];
+        var headers = ['ID', 'カテゴリ', '質問タイトル', '結論・初期対応', '手順', 'MGR判断基準', 'NGルール', '最新版表示', '判断ライン'];
         function csvCell(v) {
           var s = String(v || '').replace(/\r?\n/g, ' ');
           if (/^[=+\-]/.test(s)) {
@@ -3011,7 +3269,9 @@
             item.quickTalk,
             (item.steps || []).join(' ／ '),
             item.mgrStandard,
-            item.ngRule
+            item.ngRule,
+            item.latestBadge || '',
+            item.escalationBadge || ''
           ].map(csvCell).join(','));
         });
         var csvBody = '\uFEFF' + lines.join('\r\n');
@@ -3375,6 +3635,7 @@
         var catLabelMap = {
           accident: '🚨 事故・破損',
           labor: '👥 バイト労務・給与',
+          apply: '📝 申請・社内ルール',
           policy: '📋 報告書・社内方針',
           mgr: '🤝 MGR判断・指導'
         };
@@ -3387,6 +3648,11 @@
           categories: [cat, 'popular'],
           categoryLabel: catLabelMap[cat] || '📋 報告書・社内方針',
           source: '本社管理メニューから追加（デモライブ反映）',
+          latestBadge: '✅ 最新版（本日追加・デモライブ反映）',
+          escalationLevel: cat === 'accident' ? 'red' : (cat === 'mgr' ? 'yellow' : 'green'),
+          escalationBadge: cat === 'accident'
+            ? '🔴 安全確保のうえ当日中に上長へ報告'
+            : (cat === 'mgr' ? '🟡 一次対応のうえ必要に応じて上長確認' : '🟢 会社見解・最新手順に沿って対応OK'),
           title: title,
           greeting: 'お疲れ様です！本社から新しく追加された現場Q&Aです。',
           references: ['📂 本部未解決ボックスからの最新追加'],

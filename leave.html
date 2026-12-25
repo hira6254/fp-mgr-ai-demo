@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FP有休試作" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f2744" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2744'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f2744'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='72' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
+  <title>② FP 有休かんたん確認＆個人申請（試作デモ）｜公式LINE入口・責任者1タップ承認</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #0f2744;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --line-green: #06C755;
+      --line-green-dark: #05a647;
+      --line-bg: #8babd8;
+    }
+    html {
+      font-size: 16px;
+    }
+    html.font-large {
+      font-size: 18px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .soft-primary {
+      background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+    .soft-success {
+      background-color: color-mix(in srgb, var(--success) 12%, transparent);
+      border-color: color-mix(in srgb, var(--success) 30%, transparent);
+    }
+    .soft-warning {
+      background-color: color-mix(in srgb, var(--warning) 12%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 32%, transparent);
+    }
+    .soft-error {
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 30%, transparent);
+    }
+    .soft-line {
+      background-color: color-mix(in srgb, var(--line-green) 12%, transparent);
+      border-color: color-mix(in srgb, var(--line-green) 38%, transparent);
+    }
+    .line-header-bg {
+      background-color: #1f2d3d;
+    }
+    .line-talk-bg {
+      background-color: #dfe9f5;
+    }
+    .line-accent-btn {
+      background-color: var(--line-green);
+      color: #ffffff;
+    }
+    .line-accent-btn:hover {
+      background-color: var(--line-green-dark);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .tap-btn {
+      touch-action: manipulation;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="w-full max-w-4xl mx-auto px-3 py-3 sm:px-5 sm:py-5 space-y-4">
+
+    <!-- ================================================================ -->
+    <!-- 外側：デモ切替バー（説明用・実際の現場スマホには表示されません） -->
+    <!-- ================================================================ -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-[var(--foreground)]">
+            🎛️ ② FP 有休かんたん確認＆個人申請（デモ切替バー）
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            ※この枠は説明用です。現場のスマホには下の白い画面だけが出ます（すべて架空・ダミーデータ）。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-font-toggle" type="button"
+            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
+            文字: 標準
+          </button>
+          <button id="btn-open-notes-modal" type="button"
+            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
+            💡 裏側の仕組み（大道さん・総務説明用）
+          </button>
+          <button id="btn-reset-demo" type="button"
+            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
+            ↺ リセット
+          </button>
+        </div>
+      </div>
+
+      <!-- 3画面ロール切替タブ -->
+      <nav aria-label="表示するスマホ画面を選択" class="flex overflow-x-auto sm:flex-wrap gap-2 pb-0.5">
+        <button id="role-btn-line" type="button"
+          class="tap-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]">
+          💬 ① 公式LINE入口＆本人確認
+        </button>
+        <button id="role-btn-staff" type="button"
+          class="tap-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]">
+          📱 ② スタッフ画面（残日数＆個人申請）
+        </button>
+        <button id="role-btn-mgr" type="button"
+          class="tap-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]">
+          <span>👔 ③ 店舗責任者の画面（確認・承認だけ）</span>
+          <span id="mgr-pending-badge" class="inline-flex items-center justify-center min-w-[1.35rem] h-5 px-1.5 rounded-full text-xs font-bold bg-[var(--warning)] text-[var(--primary-foreground)] tabular-nums">2</span>
+        </button>
+      </nav>
+
+      <!-- 本人確認方式の比較スイッチ -->
+      <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] whitespace-nowrap">本人確認方式の比較：</span>
+          <div class="inline-flex flex-wrap gap-1.5" role="group" aria-label="本人確認方式を切替">
+            <button id="auth-btn-code" type="button"
+              class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap border-[var(--primary)] soft-primary text-[var(--primary)]">
+              🔑 会話案：CODE＋誕生日
+            </button>
+            <button id="auth-btn-pin" type="button"
+              class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap border-[var(--card-border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+              🔐 安全推奨案：本人4桁PIN（端末記憶つき）
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- スタッフ例切替 -->
+      <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-[var(--muted-foreground)] whitespace-nowrap">スタッフ例を切替：</span>
+        <div id="persona-selector" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 関連デモへの控えめなリンク -->
+      <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span>試作デモ切替：</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./index.html" class="underline hover:text-[var(--foreground)] whitespace-nowrap">トップ一覧</a>
+          <span aria-hidden="true">／</span>
+          <a href="./proposals.html" class="underline hover:text-[var(--foreground)] whitespace-nowrap">統合プロトタイプ</a>
+          <span aria-hidden="true">／</span>
+          <a href="./expense.html" class="underline hover:text-[var(--foreground)] whitespace-nowrap">① 経費精算デモ</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- 内側：実際のスマホ画面フレーム（最大420px・スッキリ1役割） -->
+    <!-- ================================================================ -->
+    <div class="w-full max-w-[420px] mx-auto bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl shadow-sm overflow-hidden">
+
+      <!-- スマホ内のシンプル上部バー -->
+      <div id="phone-header-bar" class="bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-3 flex items-center justify-between gap-2 transition-colors">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="phone-app-icon" class="text-base shrink-0">💬</span>
+          <span id="phone-app-title" class="text-sm font-bold truncate">FPスタッフ公式LINE</span>
+        </div>
+        <span id="phone-user-label" class="text-xs opacity-90 truncate whitespace-nowrap">トーク画面</span>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 画面1: 公式LINE入口 → 本人確認 -->
+      <!-- ============================================================ -->
+      <main id="screen-line" class="p-0">
+        <!-- LINEトーク風エリア -->
+        <div class="line-talk-bg p-4 space-y-3">
+          <div class="text-center">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-black/15 text-white text-[11px] font-semibold">
+              今日（2026/12/25）
+            </span>
+          </div>
+
+          <!-- 公式アカウントからのメッセージ1 -->
+          <div class="flex items-start gap-2">
+            <div class="w-8 h-8 rounded-full bg-[#06C755] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">
+              FP
+            </div>
+            <div class="space-y-1 max-w-[82%]">
+              <div class="text-[11px] font-semibold text-slate-700">FPスタッフ公式（ダミー）</div>
+              <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed shadow-sm">
+                お疲れさまです😊<br />
+                サイボウズのアカウントをお持ちでないアルバイト・常勤の方も、ここから<strong>有休の保有日数確認</strong>と<strong>個人からの申請</strong>ができます。
+              </div>
+            </div>
+          </div>
+
+          <!-- 公式アカウントからのメッセージ2 -->
+          <div class="flex items-start gap-2">
+            <div class="w-8 h-8 rounded-full opacity-0 shrink-0" aria-hidden="true"></div>
+            <div class="max-w-[82%] bg-white rounded-2xl px-3.5 py-2.5 text-xs text-[var(--foreground)] leading-relaxed shadow-sm">
+              下のメニューから<strong>「有休の保有日数確認・申請はこちら」</strong>をタップしてください👇
+            </div>
+          </div>
+
+          <!-- 本人確認カード（リッチメニュー押下後に表示／フォーカス） -->
+          <div id="line-auth-card" class="bg-white rounded-2xl border-2 border-[#06C755]/40 p-4 space-y-3.5 shadow-md scroll-mt-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#06C755] shrink-0"></span>
+                <h2 id="line-auth-title" class="text-sm font-bold text-[var(--foreground)] truncate">
+                  本人確認（CODE＋誕生日）
+                </h2>
+              </div>
+              <button id="btn-toggle-auth-card" type="button"
+                class="tap-btn text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer whitespace-nowrap">
+                閉じる
+              </button>
+            </div>
+
+            <!-- モードA：会話案（CODE＋誕生日） -->
+            <form id="auth-code-form" class="space-y-3">
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                スタッフCODEと誕生日4桁（月日）を入力すると、その日時点の有休残日数が表示されます。
+              </p>
+
+              <div class="space-y-1">
+                <label for="input-staff-code" class="block text-xs font-bold text-[var(--foreground)]">
+                  スタッフCODE
+                </label>
+                <input id="input-staff-code" type="text" autocomplete="off" placeholder="例：FP-1052"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold tracking-wide text-[var(--foreground)] uppercase focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+
+              <div class="space-y-1">
+                <label for="input-staff-birthday" class="block text-xs font-bold text-[var(--foreground)]">
+                  誕生日4桁（月日）
+                </label>
+                <input id="input-staff-birthday" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="例：0415"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold tracking-widest text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+
+              <button id="btn-autofill-demo" type="button"
+                class="tap-btn w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--primary)] transition cursor-pointer">
+                ✨ 選択中スタッフの値を自動入力して試す
+              </button>
+
+              <p id="auth-code-error" class="hidden text-xs font-bold text-[var(--error)] leading-relaxed"></p>
+
+              <button id="btn-submit-code-auth" type="submit"
+                class="tap-btn w-full py-3.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition cursor-pointer shadow-sm">
+                その日時点の保有日数を見る
+              </button>
+
+              <!-- 架空ヒント一覧 -->
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-2.5 text-[11px] text-[var(--muted-foreground)] leading-relaxed space-y-0.5">
+                <div class="font-bold text-[var(--foreground)]">お試し用ダミー入力値：</div>
+                <div class="tabular-nums">・鈴木 美咲：CODE <strong>FP-1052</strong> ／ 誕生日 <strong>0415</strong></div>
+                <div class="tabular-nums">・山田 花子：CODE <strong>FP-1014</strong> ／ 誕生日 <strong>0822</strong></div>
+                <div class="tabular-nums">・佐藤 翔太：CODE <strong>FP-1028</strong> ／ 誕生日 <strong>1103</strong></div>
+              </div>
+
+              <!-- やさしいセキュリティ比較案内 -->
+              <div class="rounded-xl border soft-warning p-3 space-y-2 text-xs text-[var(--foreground)] leading-relaxed">
+                <p>
+                  💡 誕生日は職場で知られやすいため、本番では「初回だけ誕生日確認 → 2回目以降は本人専用4桁PIN（端末記憶で次回入力ゼロ）」にする<strong>安全推奨案</strong>も選べます。
+                </p>
+                <button id="btn-quick-switch-pin" type="button"
+                  class="tap-btn w-full py-2 px-3 rounded-lg bg-white border border-[var(--warning)]/40 hover:bg-[var(--content)] text-xs font-bold text-[var(--warning)] cursor-pointer transition">
+                  🔐 安全推奨案（本人4桁PIN＋端末記憶）と比べてみる →
+                </button>
+              </div>
+            </form>
+
+            <!-- モードB：安全推奨案（本人4桁PIN＋端末記憶） -->
+            <div id="auth-pin-panel" class="hidden space-y-3">
+              <!-- 端末記憶の案内（記憶済みの場合のみ表示） -->
+              <div id="pin-remembered-banner" class="hidden rounded-xl border soft-success p-3 space-y-2 text-xs text-[var(--foreground)]">
+                <div id="pin-remembered-text" class="font-bold text-[var(--success)]"></div>
+                <div class="flex gap-2">
+                  <button id="btn-open-remembered" type="button"
+                    class="tap-btn flex-1 py-2 px-3 rounded-lg bg-[var(--success)] text-white text-xs font-bold hover:opacity-90 cursor-pointer">
+                    入力ゼロで画面をひらく
+                  </button>
+                  <button id="btn-forget-device" type="button"
+                    class="tap-btn px-2.5 py-2 rounded-lg border border-[var(--border)] bg-white text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap">
+                    記憶を消す
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label for="pin-name-select" class="block text-xs font-bold text-[var(--foreground)]">
+                  所属・お名前を選択
+                </label>
+                <select id="pin-name-select"
+                  class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-semibold text-[var(--foreground)]">
+                </select>
+              </div>
+
+              <div id="pin-dots" class="flex justify-center gap-3.5 py-3 rounded-xl border border-[var(--border)] bg-[var(--content)]" aria-label="4桁PIN入力状況">
+                <span class="w-4 h-4 rounded-full border-2 border-[var(--border)] inline-block"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-[var(--border)] inline-block"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-[var(--border)] inline-block"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-[var(--border)] inline-block"></span>
+              </div>
+
+              <p id="pin-feedback" class="text-xs min-h-[1.2rem] text-center text-[var(--muted-foreground)]">
+                お試し用PIN：<strong>1234</strong>（5回連続ミスで自動ロック）
+              </p>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-pin-key="1" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">1</button>
+                <button type="button" data-pin-key="2" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">2</button>
+                <button type="button" data-pin-key="3" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">3</button>
+                <button type="button" data-pin-key="4" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">4</button>
+                <button type="button" data-pin-key="5" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">5</button>
+                <button type="button" data-pin-key="6" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">6</button>
+                <button type="button" data-pin-key="7" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">7</button>
+                <button type="button" data-pin-key="8" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">8</button>
+                <button type="button" data-pin-key="9" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">9</button>
+                <button type="button" data-pin-key="clear" class="tap-btn py-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-xs cursor-pointer">消す</button>
+                <button type="button" data-pin-key="0" class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-base cursor-pointer">0</button>
+                <button type="button" data-pin-key="back" class="tap-btn py-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-bold text-xs cursor-pointer">戻す</button>
+              </div>
+
+              <label for="pin-remember-checkbox" class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--content)] cursor-pointer">
+                <input id="pin-remember-checkbox" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] shrink-0" />
+                <span class="text-xs font-medium text-[var(--foreground)]">次回からこのスマホに記憶する</span>
+              </label>
+
+              <button id="btn-submit-pin" type="button"
+                class="tap-btn w-full py-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 cursor-pointer shadow-sm">
+                認証して有休の保有日数を見る
+              </button>
+
+              <div class="text-center pt-1">
+                <button id="btn-quick-switch-code" type="button"
+                  class="tap-btn text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
+                  ← 会話案（CODE＋誕生日）にもどって比較する
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 画面下部：公式LINE リッチメニュー風 -->
+        <div class="bg-white border-t border-[var(--border)] p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[var(--muted-foreground)] px-1">
+            <span>公式LINE リッチメニュー（イメージ）</span>
+            <span>タップして起動</span>
+          </div>
+          <button id="btn-richmenu-leave" type="button"
+            class="tap-btn w-full py-4 px-4 rounded-2xl line-accent-btn text-sm sm:text-base font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+            <span>📅 有休の保有日数確認・申請はこちら</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-richmenu-shift" type="button"
+              class="tap-btn py-2.5 px-2 rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">
+              🗓️ シフト連絡（既存）
+            </button>
+            <button id="btn-richmenu-faq" type="button"
+              class="tap-btn py-2.5 px-2 rounded-xl border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">
+              ❓ よくある質問（既存）
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- ============================================================ -->
+      <!-- 画面2: スタッフ画面（残日数確認＆個人申請） -->
+      <!-- ============================================================ -->
+      <main id="screen-staff" class="hidden p-4 sm:p-5 space-y-5">
+
+        <!-- 2-A: ホーム（残日数 ＋ 申請ボタン ＋ 履歴） -->
+        <div id="staff-view-home" class="space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p id="staff-greeting" class="text-base font-bold text-[var(--foreground)]"></p>
+              <p id="staff-facility" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <button id="btn-staff-back-line" type="button"
+              class="tap-btn shrink-0 px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap">
+              本人確認へ
+            </button>
+          </div>
+
+          <!-- 認証方法ステータスバッジ（さりげなく表示） -->
+          <div id="staff-auth-status" class="text-[11px] text-[var(--muted-foreground)] flex items-center gap-1.5"></div>
+
+          <!-- 残日数ヒーロー表示（1枠 or 2枠） -->
+          <div id="staff-balance-area" class="space-y-3"></div>
+
+          <!-- 主役ボタン -->
+          <button id="btn-start-leave-apply" type="button"
+            class="tap-btn w-full py-4 px-5 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-base font-bold hover:opacity-90 transition cursor-pointer shadow-sm">
+            📅 個人から有休を申請する
+          </button>
+
+          <!-- 申請履歴 -->
+          <section class="pt-4 border-t border-[var(--card-border)] space-y-2.5">
+            <h2 class="text-xs font-bold text-[var(--muted-foreground)]">これまでの申請・ステータス</h2>
+            <div id="staff-history-list" class="space-y-2"></div>
+          </section>
+        </div>
+
+        <!-- 2-B: 個人申請フォーム -->
+        <div id="staff-view-apply" class="hidden space-y-5">
+          <button id="btn-leave-back-home" type="button"
+            class="tap-btn inline-flex items-center gap-1 text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            ← もどる
+          </button>
+
+          <h2 class="text-lg font-bold text-[var(--foreground)]">休みたい日を入力してください</h2>
+
+          <form id="leave-apply-form" class="space-y-4">
+            <!-- 掛け持ち2枠スタッフのみ表示 -->
+            <fieldset id="leave-bucket-step" class="hidden space-y-2">
+              <legend class="text-sm font-bold text-[var(--foreground)]">
+                どちらのお仕事の有休を使いますか？
+              </legend>
+              <div id="leave-bucket-radios" class="space-y-2"></div>
+            </fieldset>
+
+            <!-- 日付 -->
+            <div class="space-y-1.5">
+              <label for="leave-date-input" class="block text-sm font-bold text-[var(--foreground)]">
+                いつ休みますか？
+              </label>
+              <input id="leave-date-input" type="date" value="2027-01-20" required
+                class="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+
+            <!-- 1日 / 半日 -->
+            <div class="space-y-2">
+              <span class="block text-sm font-bold text-[var(--foreground)]">どのくらい休みますか？</span>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-dur-full" type="button"
+                  class="tap-btn py-3 px-3 rounded-xl border-2 border-[var(--primary)] soft-primary text-sm font-bold text-[var(--foreground)] cursor-pointer transition">
+                  1日（全休）
+                </button>
+                <button id="btn-dur-half" type="button"
+                  class="tap-btn py-3 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition">
+                  半日（0.5日）
+                </button>
+              </div>
+            </div>
+
+            <!-- シフト相談チェック -->
+            <label for="leave-shift-checked" class="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--content)] cursor-pointer">
+              <input id="leave-shift-checked" type="checkbox" checked
+                class="w-5 h-5 accent-[var(--primary)] shrink-0" />
+              <span class="text-sm font-medium text-[var(--foreground)]">
+                社員さん（シフト担当）に相談しました
+              </span>
+            </label>
+
+            <!-- ひとことメモ（任意） -->
+            <div class="space-y-1.5">
+              <label for="leave-memo-input" class="block text-xs font-bold text-[var(--muted-foreground)]">
+                ひとことメモ（任意）
+              </label>
+              <input id="leave-memo-input" type="text" maxlength="60" placeholder="例：私用のため、午後から通院など"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+
+            <!-- 送信ボタン（残日数プレビュー内蔵） -->
+            <button id="btn-submit-leave" type="submit"
+              class="tap-btn w-full py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-base font-bold hover:opacity-90 transition cursor-pointer">
+              📨 店舗責任者へ申請を送る
+            </button>
+            <p id="leave-insufficient-msg" class="hidden text-xs font-bold text-center text-[var(--error)]"></p>
+          </form>
+        </div>
+
+        <!-- 2-C: 送信完了 -->
+        <div id="staff-view-done" class="hidden py-8 text-center space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-full border-2 soft-success flex items-center justify-center text-3xl">
+            ✅
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-lg font-bold text-[var(--foreground)]">申請を送りました！</h2>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              店舗責任者が確認・承認すると確定します。<br />
+              <span id="staff-done-detail" class="font-semibold text-[var(--foreground)]"></span>
+            </p>
+          </div>
+          <div class="space-y-2.5 pt-2">
+            <button id="btn-done-back-home" type="button"
+              class="tap-btn w-full py-3.5 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition cursor-pointer">
+              もとの画面にもどる
+            </button>
+            <button id="btn-done-jump-mgr" type="button"
+              class="tap-btn w-full py-3 rounded-2xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-bold text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              👉 店舗責任者のスマホ（確認・承認画面）を見てみる
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- ============================================================ -->
+      <!-- 画面3: 店舗責任者の画面（確認・承認だけ） -->
+      <!-- ============================================================ -->
+      <main id="screen-mgr" class="hidden p-4 sm:p-5 space-y-4">
+        <!-- 負担軽減ハイライトバナー -->
+        <div class="rounded-2xl border soft-success p-3 text-xs text-[var(--foreground)] leading-relaxed">
+          ✨ 本人が残日数を確認して直接申請済み → 責任者はシフト影響を確認してボタンを押すだけ（<strong>サイボウズ代理入力・残日数調査は不要</strong>）
+        </div>
+
+        <div class="space-y-0.5">
+          <h2 class="text-base font-bold text-[var(--foreground)]">スタッフからの有休申請</h2>
+          <p id="mgr-pending-subtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div id="mgr-pending-list" class="space-y-3"></div>
+
+        <!-- 処理済みの申請（折りたたみ） -->
+        <details id="mgr-processed-details" class="pt-2 border-t border-[var(--card-border)]">
+          <summary class="py-2 text-xs font-bold text-[var(--muted-foreground)] cursor-pointer flex items-center justify-between">
+            <span id="mgr-processed-summary">処理ずみの申請を見る</span>
+            <span>▾</span>
+          </summary>
+          <div id="mgr-processed-list" class="space-y-2 pt-2"></div>
+        </details>
+
+        <!-- 月末の総務連携・サイボウズ貼付メニュー（折りたたみ） -->
+        <details class="pt-2 border-t border-[var(--card-border)]">
+          <summary class="py-2 text-xs font-bold text-[var(--muted-foreground)] cursor-pointer flex items-center justify-between">
+            <span>月末の総務連携・サイボウズ貼付メニュー</span>
+            <span>▾</span>
+          </summary>
+          <div class="pt-2 flex flex-col gap-2">
+            <button id="btn-copy-approved-text" type="button"
+              class="tap-btn w-full py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] transition cursor-pointer">
+              📋 サイボウズ貼付文をコピー
+            </button>
+            <button id="btn-export-approved-csv" type="button"
+              class="tap-btn w-full py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] transition cursor-pointer">
+              📥 承認済CSVをダウンロード
+            </button>
+          </div>
+        </details>
+      </main>
+    </div>
+
+    <!-- フッター（ダミー明記） -->
+    <footer class="text-center text-[11px] text-[var(--muted-foreground)] py-1">
+      ※ 本ページの氏名・店舗名・CODE・誕生日・有休残日数はすべて説明用の架空（ダミー）データです。
+    </footer>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- モーダル1: 裏側の仕組み（大道さん・総務説明用） -->
+  <!-- ================================================================ -->
+  <div id="notes-modal-root" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="notes-modal-title"
+      class="w-full max-w-lg bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <h2 id="notes-modal-title" class="text-base font-bold text-[var(--foreground)]">
+          💡 裏側の仕組み（大道さん・総務説明用）
+        </h2>
+        <button id="btn-close-notes-modal" type="button" aria-label="閉じる"
+          class="tap-btn px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <ul class="space-y-3 text-sm text-[var(--foreground)] leading-relaxed list-disc pl-5">
+        <li>
+          <strong>① 総務台帳CSV連携で残日数ズレゼロ：</strong>
+          有休の付与日数・有効期限・繰越ルールはアプリ側で独自計算せず、総務で確定した台帳CSVをそのまま定期反映します。バイト→正社員登用などの複雑な条件もズレません。
+        </li>
+        <li>
+          <strong>② 掛け持ち2枠の自動管理：</strong>
+          派遣とFP直雇用を両方入っているスタッフにだけ、残日数2枠表示と「どちらのお仕事の休みか」の選択欄が自動で出ます（1枠の人には出しません）。
+        </li>
+        <li>
+          <strong>③ 「CODE＋誕生日」と「本人4桁PIN＋端末記憶」のセキュリティ比較：</strong>
+          会話案の <code>CODE＋誕生日</code> は手軽ですが、誕生日は職場内で推測されやすい弱点があります。安全推奨案の <code>初回だけ誕生日確認 → 2回目以降は本人4桁PIN（5回ミスで自動ロック）＋端末記憶</code> にすれば、なりすましリスクを下げつつ2回目以降の手間もゼロになります。
+        </li>
+        <li>
+          <strong>④ 既存公式LINEリッチメニューへのリンク設置方法：</strong>
+          いまお使いの公式LINE管理画面で、リッチメニューのボタン1枠に「このWebアプリのURL」を設定するだけ。LINE側で複雑な個別開発や追加アプリ配布は不要です。
+        </li>
+      </ul>
+
+      <div class="rounded-xl border soft-primary p-3.5 text-xs text-[var(--foreground)] leading-relaxed space-y-1">
+        <div class="font-bold text-[var(--primary)]">次に確認するとスムーズな3点：</div>
+        <div>① <strong>有休残の元データ形式</strong>（総務ソフトのCSV／Excelの列構成）</div>
+        <div>② <strong>掛け持ち枠の扱い</strong>（派遣・FP直雇用を別枠表示するか合算するか）</div>
+        <div>③ <strong>既存公式LINEの管理者権限</strong>（リッチメニューにリンクを1枠追加できるか）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- モーダル2: 出力データコピー・表プレビュー（フォールバック兼用） -->
+  <!-- ================================================================ -->
+  <div id="export-modal-root" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="export-modal-title"
+      class="w-full max-w-2xl bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div>
+          <h2 id="export-modal-title" class="text-base font-bold text-[var(--foreground)]">出力データのプレビュー</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">そのままコピーしてサイボウズやExcel・スプレッドシートへ貼れます。</p>
+        </div>
+        <button id="btn-close-export-modal" type="button" aria-label="閉じる"
+          class="tap-btn px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <textarea id="export-preview-textarea" readonly
+        class="w-full flex-1 min-h-[200px] p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] font-mono text-xs text-[var(--foreground)]"></textarea>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="btn-copy-preview-text" type="button"
+          class="tap-btn px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
+          📋 全文コピー
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-banner" role="status" aria-live="polite"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold shadow-lg text-center">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var AS_OF_DATE_LABEL = '2026/12/25時点';
+      var STORAGE_REMEMBER_KEY = 'fp_leave_demo_remembered_staff_v1';
+      var RETURN_REASONS = [
+        '繁忙日のため別日相談',
+        'シフト人数調整が必要',
+        '事前相談後に再申請'
+      ];
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // スプレッドシート数式インジェクション対策
+      function sanitizeCell(value) {
+        var s = String(value == null ? '' : value);
+        return /^[=+\-@]/.test(s) ? "'" + s : s;
+      }
+
+      function formatDays(n) {
+        return Number(n).toFixed(1) + '日';
+      }
+
+      function shortDate(iso) {
+        if (!iso) return '';
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        return parseInt(parts[1], 10) + '/' + parseInt(parts[2], 10);
+      }
+
+      function nowLabel() {
+        var d = new Date();
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mi = String(d.getMinutes()).padStart(2, '0');
+        return yyyy + '/' + mm + '/' + dd + ' ' + hh + ':' + mi;
+      }
+
+      function readRememberedPersonaId() {
+        try {
+          var v = window.localStorage.getItem(STORAGE_REMEMBER_KEY);
+          if (v === 'suzuki' || v === 'yamada' || v === 'sato') return v;
+        } catch (err) {
+          return '';
+        }
+        return '';
+      }
+
+      function writeRememberedPersonaId(id) {
+        try {
+          if (id) {
+            window.localStorage.setItem(STORAGE_REMEMBER_KEY, id);
+          } else {
+            window.localStorage.removeItem(STORAGE_REMEMBER_KEY);
+          }
+        } catch (err) {
+          // file:// やプライベートモード等で利用不可でも動作を継続
+        }
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast-banner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 3000);
+      }
+
+      function openExportPreview(text) {
+        document.getElementById('export-preview-textarea').value = text;
+        document.getElementById('export-modal-root').classList.remove('hidden');
+      }
+
+      function copyTextSafe(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg);
+          }).catch(function () {
+            fallbackCopy(text, okMsg);
+          });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg);
+        } catch (err) {
+          openExportPreview(text);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        try {
+          var blob = new Blob(['\uFEFF' + content], { type: mimeType });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+          showToast('保存しました：' + filename);
+        } catch (err) {
+          openExportPreview(content);
+        }
+      }
+
+      // ================================================================
+      // 初期ダミーデータ
+      // ================================================================
+      function createInitialPersonas() {
+        return {
+          suzuki: {
+            id: 'suzuki',
+            pillLabel: '鈴木 美咲（常勤・バイト／1枠）',
+            name: '鈴木 美咲',
+            code: 'FP-1052',
+            birthday: '0415',
+            pin: '1234',
+            facility: 'ホテルグランド架空京都',
+            typeNote: '常勤・バイト／サイボウズなし・1枠',
+            carryNote: '',
+            buckets: [
+              {
+                id: 'fp_part',
+                label: 'FPのお仕事（直雇用）',
+                shortTag: 'FPバイト',
+                remaining: 7.0,
+                used: 2.0,
+                grantedAt: '2026/06/01',
+                expiryAt: '2028/05/31'
+              }
+            ]
+          },
+          yamada: {
+            id: 'yamada',
+            pillLabel: '山田 花子（掛け持ち・2枠）',
+            name: '山田 花子',
+            code: 'FP-1014',
+            birthday: '0822',
+            pin: '1234',
+            facility: '架空ホテル梅田',
+            typeNote: '派遣×FP直雇用 掛け持ち・2枠',
+            carryNote: '',
+            buckets: [
+              {
+                id: 'fp_direct',
+                label: 'FPのお仕事（直雇用）',
+                shortTag: 'FP直雇用',
+                remaining: 3.0,
+                used: 2.0,
+                grantedAt: '2026/04/01',
+                expiryAt: '2028/03/31'
+              },
+              {
+                id: 'dispatch',
+                label: '派遣のお仕事',
+                shortTag: '派遣枠',
+                remaining: 5.0,
+                used: 1.0,
+                grantedAt: '2026/05/01',
+                expiryAt: '2028/04/30'
+              }
+            ]
+          },
+          sato: {
+            id: 'sato',
+            pillLabel: '佐藤 翔太（登用・繰越合算）',
+            name: '佐藤 翔太',
+            code: 'FP-1028',
+            birthday: '1103',
+            pin: '1234',
+            facility: 'サンプルホテル中之島',
+            typeNote: 'バイト→正社員登用・繰越合算',
+            carryNote: '💡 期限の近い「バイト時代の繰越残り {b}」から自動で先に消化されます（2027/05/31期限）',
+            buckets: [
+              {
+                id: 'fp_regular',
+                label: 'FP正社員（バイト繰越合算）',
+                shortTag: '正社員(繰越合算)',
+                remaining: 12.0,
+                used: 1.0,
+                grantedAt: '2026/10/01',
+                expiryAt: '2028/09/30',
+                byteCarryRemaining: 2.0
+              }
+            ]
+          }
+        };
+      }
+
+      function createInitialRequests() {
+        return [
+          {
+            id: 'REQ-201',
+            personaId: 'yamada',
+            bucketId: 'dispatch',
+            date: '2027-01-12',
+            duration: 1.0,
+            durationLabel: '1日（全休）',
+            shiftChecked: true,
+            memo: '家庭の用事のため（前日シフト確認済み）',
+            status: 'pending',
+            returnReason: '',
+            createdAt: '2026/12/24 19:20'
+          },
+          {
+            id: 'REQ-202',
+            personaId: 'sato',
+            bucketId: 'fp_regular',
+            date: '2027-01-15',
+            duration: 0.5,
+            durationLabel: '半日（0.5日）',
+            shiftChecked: true,
+            memo: '午後から通院のため',
+            status: 'pending',
+            returnReason: '',
+            createdAt: '2026/12/25 09:05'
+          },
+          {
+            id: 'REQ-200',
+            personaId: 'yamada',
+            bucketId: 'fp_direct',
+            date: '2026-12-10',
+            duration: 1.0,
+            durationLabel: '1日（全休）',
+            shiftChecked: true,
+            memo: '',
+            status: 'approved',
+            returnReason: '',
+            createdAt: '2026/12/01 12:15'
+          },
+          {
+            id: 'REQ-199',
+            personaId: 'suzuki',
+            bucketId: 'fp_part',
+            date: '2026-12-28',
+            duration: 1.0,
+            durationLabel: '1日（全休）',
+            shiftChecked: false,
+            memo: '年末のお休み希望です',
+            status: 'returned',
+            returnReason: '繁忙日のため別日相談',
+            createdAt: '2026/12/15 18:10'
+          }
+        ];
+      }
+
+      // ================================================================
+      // アプリ状態
+      // ================================================================
+      var state = {
+        role: 'line', // 'line' | 'staff' | 'mgr'
+        authMode: 'code', // 'code' | 'pin'
+        authCardOpen: true,
+        authUsedLabel: '未確認',
+        staffView: 'home', // 'home' | 'apply' | 'done'
+        selectedPersonaId: 'suzuki',
+        selectedBucketId: 'fp_part',
+        selectedDuration: 1.0,
+        pinInput: '',
+        pinAttemptsLeft: 5,
+        returningReqId: '',
+        customReturnNote: '',
+        nextReqSeq: 203,
+        personas: createInitialPersonas(),
+        requests: createInitialRequests()
+      };
+
+      function getPersona(id) {
+        return state.personas[id] || state.personas.suzuki;
+      }
+
+      function getBucket(personaId, bucketId) {
+        var p = getPersona(personaId);
+        for (var i = 0; i < p.buckets.length; i++) {
+          if (p.buckets[i].id === bucketId) return p.buckets[i];
+        }
+        return p.buckets[0];
+      }
+
+      function findPersonaByCode(codeRaw) {
+        var normalized = String(codeRaw || '').trim().toUpperCase().replace(/[ー−―]/g, '-');
+        var ids = ['suzuki', 'yamada', 'sato'];
+        for (var i = 0; i < ids.length; i++) {
+          var p = state.personas[ids[i]];
+          if (p.code.toUpperCase() === normalized) return p;
+        }
+        return null;
+      }
+
+      // ================================================================
+      // 画面切替・ヘッダー更新
+      // ================================================================
+      function switchRole(role) {
+        state.role = role;
+        document.getElementById('screen-line').classList.toggle('hidden', role !== 'line');
+        document.getElementById('screen-staff').classList.toggle('hidden', role !== 'staff');
+        document.getElementById('screen-mgr').classList.toggle('hidden', role !== 'mgr');
+
+        var activeCls = 'tap-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]';
+        var idleCls = 'tap-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]';
+
+        document.getElementById('role-btn-line').className = role === 'line' ? activeCls : idleCls;
+        document.getElementById('role-btn-staff').className = role === 'staff' ? activeCls : idleCls;
+
+        var mgrBtn = document.getElementById('role-btn-mgr');
+        mgrBtn.className = role === 'mgr'
+          ? 'tap-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]'
+          : 'tap-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]';
+
+        updatePhoneHeader();
+      }
+
+      function updatePhoneHeader() {
+        var bar = document.getElementById('phone-header-bar');
+        var iconEl = document.getElementById('phone-app-icon');
+        var titleEl = document.getElementById('phone-app-title');
+        var userEl = document.getElementById('phone-user-label');
+
+        if (state.role === 'line') {
+          bar.className = 'line-header-bg text-white px-4 py-3 flex items-center justify-between gap-2 transition-colors';
+          iconEl.textContent = '💬';
+          titleEl.textContent = 'FPスタッフ公式LINE';
+          userEl.textContent = '認証前（入口）';
+        } else if (state.role === 'staff') {
+          bar.className = 'bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-3 flex items-center justify-between gap-2 transition-colors';
+          iconEl.textContent = '🏖️';
+          titleEl.textContent = 'FP 有休かんたん確認';
+          userEl.textContent = getPersona(state.selectedPersonaId).name;
+        } else {
+          bar.className = 'bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-3 flex items-center justify-between gap-2 transition-colors';
+          iconEl.textContent = '✅';
+          titleEl.textContent = '有休の確認・承認（責任者用）';
+          userEl.textContent = '小林 正和（責任者）';
+        }
+      }
+
+      // ================================================================
+      // 認証モード切替（会話案：CODE＋誕生日 ⇄ 安全推奨案：4桁PIN）
+      // ================================================================
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        var activeSwitchCls = 'tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap border-[var(--primary)] soft-primary text-[var(--primary)]';
+        var idleSwitchCls = 'tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap border-[var(--card-border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]';
+
+        document.getElementById('auth-btn-code').className = mode === 'code' ? activeSwitchCls : idleSwitchCls;
+        document.getElementById('auth-btn-pin').className = mode === 'pin' ? activeSwitchCls : idleSwitchCls;
+
+        document.getElementById('auth-code-form').classList.toggle('hidden', mode !== 'code');
+        document.getElementById('auth-pin-panel').classList.toggle('hidden', mode !== 'pin');
+        document.getElementById('line-auth-title').textContent = mode === 'code'
+          ? '本人確認（CODE＋誕生日）'
+          : '本人確認（4桁PIN＋端末記憶）';
+
+        document.getElementById('auth-code-error').classList.add('hidden');
+        state.pinInput = '';
+        renderPinDots();
+        renderPinRememberedBanner();
+        updatePinSelect();
+      }
+
+      function setAuthCardOpen(open) {
+        state.authCardOpen = open;
+        var card = document.getElementById('line-auth-card');
+        card.classList.toggle('hidden', !open);
+        if (open) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function renderPinDots() {
+        var dots = document.getElementById('pin-dots').children;
+        for (var i = 0; i < 4; i++) {
+          dots[i].className = i < state.pinInput.length
+            ? 'w-4 h-4 rounded-full bg-[var(--primary)] border-2 border-[var(--primary)] inline-block'
+            : 'w-4 h-4 rounded-full border-2 border-[var(--border)] inline-block';
+        }
+      }
+
+      function updatePinSelect() {
+        var sel = document.getElementById('pin-name-select');
+        var ids = ['suzuki', 'yamada', 'sato'];
+        sel.innerHTML = ids.map(function (id) {
+          var p = getPersona(id);
+          return '<option value="' + escapeHtml(p.id) + '">' +
+            escapeHtml(p.facility + ' ／ ' + p.name + '（' + p.code + '）') +
+          '</option>';
+        }).join('');
+        sel.value = state.selectedPersonaId;
+      }
+
+      function renderPinRememberedBanner() {
+        var remId = readRememberedPersonaId();
+        var banner = document.getElementById('pin-remembered-banner');
+        if (remId && state.authMode === 'pin') {
+          var p = getPersona(remId);
+          document.getElementById('pin-remembered-text').textContent =
+            '📱 このスマホは ' + p.name + ' さん（' + p.code + '）として記憶中です';
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // ================================================================
+      // スタッフ例セレクタ
+      // ================================================================
+      function renderPersonaSelector() {
+        var el = document.getElementById('persona-selector');
+        var ids = ['suzuki', 'yamada', 'sato'];
+        el.innerHTML = ids.map(function (id) {
+          var p = getPersona(id);
+          var active = state.selectedPersonaId === id;
+          return (
+            '<button type="button" data-persona-id="' + escapeHtml(p.id) + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap ' +
+            (active
+              ? 'border-[var(--primary)] soft-primary text-[var(--primary)]'
+              : 'border-[var(--card-border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]') +
+            '">' + escapeHtml(p.pillLabel) + '</button>'
+          );
+        }).join('');
+
+        Array.prototype.forEach.call(el.querySelectorAll('[data-persona-id]'), function (btn) {
+          btn.addEventListener('click', function () {
+            selectPersona(btn.getAttribute('data-persona-id'));
+          });
+        });
+      }
+
+      function selectPersona(id) {
+        state.selectedPersonaId = id;
+        state.selectedBucketId = getPersona(id).buckets[0].id;
+        state.pinInput = '';
+        renderPinDots();
+        updatePinSelect();
+        document.getElementById('auth-code-error').classList.add('hidden');
+        setStaffView('home');
+        renderAll();
+      }
+
+      // ================================================================
+      // 画面2：スタッフ画面（残日数＆個人申請）
+      // ================================================================
+      function setStaffView(view) {
+        state.staffView = view;
+        document.getElementById('staff-view-home').classList.toggle('hidden', view !== 'home');
+        document.getElementById('staff-view-apply').classList.toggle('hidden', view !== 'apply');
+        document.getElementById('staff-view-done').classList.toggle('hidden', view !== 'done');
+      }
+
+      function renderStaffHome() {
+        var p = getPersona(state.selectedPersonaId);
+        document.getElementById('staff-greeting').textContent = p.name + ' さん（' + p.code + '）';
+        document.getElementById('staff-facility').textContent = p.facility + ' ／ ' + p.typeNote;
+
+        var authStatusEl = document.getElementById('staff-auth-status');
+        authStatusEl.innerHTML =
+          '<span class="inline-flex items-center px-2 py-0.5 rounded-full border soft-line text-[11px] font-bold text-[#047857]">' +
+            escapeHtml('確認済：' + state.authUsedLabel) +
+          '</span>' +
+          '<span class="text-[11px] text-[var(--muted-foreground)]">総務台帳CSV連携（架空）</span>';
+
+        var area = document.getElementById('staff-balance-area');
+        if (p.buckets.length === 1) {
+          var b = p.buckets[0];
+          var carryHtml = '';
+          if (p.carryNote && typeof b.byteCarryRemaining === 'number') {
+            carryHtml =
+              '<p class="text-xs text-[var(--muted-foreground)] mt-3 pt-3 border-t border-[var(--card-border)] leading-relaxed">' +
+                escapeHtml(p.carryNote.replace('{b}', formatDays(b.byteCarryRemaining))) +
+              '</p>';
+          }
+          area.innerHTML =
+            '<div class="rounded-2xl border soft-primary p-5 text-center">' +
+              '<div class="text-xs font-bold text-[var(--muted-foreground)]">' + escapeHtml(AS_OF_DATE_LABEL + 'の保有日数') + '</div>' +
+              '<div class="text-4xl font-bold text-[var(--primary)] tabular-nums mt-1.5 tracking-tight">' +
+                formatDays(b.remaining) +
+              '</div>' +
+              '<div class="mt-3 grid grid-cols-3 gap-2 pt-3 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)]">' +
+                '<div><div>付与日</div><div class="font-bold text-[var(--foreground)] tabular-nums mt-0.5">' + escapeHtml(b.grantedAt) + '</div></div>' +
+                '<div><div>有効期限目安</div><div class="font-bold text-[var(--foreground)] tabular-nums mt-0.5">' + escapeHtml(b.expiryAt) + '</div></div>' +
+                '<div><div>取得済み</div><div class="font-bold text-[var(--foreground)] tabular-nums mt-0.5">' + escapeHtml(formatDays(b.used)) + '</div></div>' +
+              '</div>' +
+              carryHtml +
+            '</div>';
+        } else {
+          area.innerHTML =
+            '<div class="text-xs font-bold text-[var(--muted-foreground)] text-center">' +
+              escapeHtml(AS_OF_DATE_LABEL + 'の保有日数（2枠・別々管理）') +
+            '</div>' +
+            '<div class="grid grid-cols-1 gap-2.5">' +
+              p.buckets.map(function (b) {
+                return (
+                  '<div class="rounded-2xl border soft-primary p-4 space-y-2">' +
+                    '<div class="flex items-center justify-between gap-3">' +
+                      '<div class="text-sm font-bold text-[var(--foreground)]">' + escapeHtml(b.label) + '</div>' +
+                      '<div class="text-2xl font-bold text-[var(--primary)] tabular-nums whitespace-nowrap">' + formatDays(b.remaining) + '</div>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] tabular-nums">' +
+                      '<span>付与：' + escapeHtml(b.grantedAt) + '</span>' +
+                      '<span>期限目安：' + escapeHtml(b.expiryAt) + '</span>' +
+                      '<span>取得済：' + escapeHtml(formatDays(b.used)) + '</span>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>';
+        }
+
+        // これまでの申請履歴
+        var histEl = document.getElementById('staff-history-list');
+        var rows = state.requests.filter(function (r) { return r.personaId === p.id; });
+        if (rows.length === 0) {
+          histEl.innerHTML = '<p class="text-xs text-[var(--muted-foreground)]">まだ申請はありません。</p>';
+        } else {
+          histEl.innerHTML = rows.map(function (r) {
+            var bk = getBucket(r.personaId, r.bucketId);
+            var statusTxt = r.status === 'approved'
+              ? '✅ 承認済み'
+              : (r.status === 'returned' ? '↩️ 日程相談（差戻し）' : '⏳ 確認待ち');
+            var statusCls = r.status === 'approved'
+              ? 'text-[var(--success)]'
+              : (r.status === 'returned' ? 'text-[var(--error)]' : 'text-[var(--warning)]');
+            var memoHtml = r.memo
+              ? '<div class="text-[11px] text-[var(--muted-foreground)] mt-1">メモ：' + escapeHtml(r.memo) + '</div>'
+              : '';
+            var returnHtml = (r.status === 'returned' && r.returnReason)
+              ? '<div class="mt-1.5 rounded-lg border soft-error px-2.5 py-1.5 text-[11px] font-bold text-[var(--error)]">責任者からの連絡：' + escapeHtml(r.returnReason) + '</div>'
+              : '';
+            return (
+              '<div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-2.5 text-xs">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-bold text-[var(--foreground)] truncate tabular-nums">' +
+                    escapeHtml(r.date) + ' ' + escapeHtml(r.durationLabel) +
+                    (p.buckets.length > 1 && bk ? '（' + escapeHtml(bk.shortTag) + '）' : '') +
+                  '</span>' +
+                  '<span class="font-bold whitespace-nowrap ' + statusCls + '">' + statusTxt + '</span>' +
+                '</div>' +
+                memoHtml +
+                returnHtml +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderStaffApplyStep() {
+        var p = getPersona(state.selectedPersonaId);
+        var bucketStep = document.getElementById('leave-bucket-step');
+        var radiosEl = document.getElementById('leave-bucket-radios');
+
+        if (p.buckets.length > 1) {
+          bucketStep.classList.remove('hidden');
+          radiosEl.innerHTML = p.buckets.map(function (b) {
+            var checked = state.selectedBucketId === b.id;
+            return (
+              '<label class="tap-btn flex items-center justify-between gap-2 p-3.5 rounded-xl border-2 cursor-pointer ' +
+              (checked ? 'border-[var(--primary)] soft-primary' : 'border-[var(--card-border)] bg-[var(--content)]') + '">' +
+                '<span class="flex items-center gap-2.5">' +
+                  '<input type="radio" name="leave-bucket" value="' + escapeHtml(b.id) + '" ' + (checked ? 'checked ' : '') + 'class="w-4 h-4 accent-[var(--primary)]" />' +
+                  '<span class="text-sm font-bold text-[var(--foreground)]">' + escapeHtml(b.label) + '</span>' +
+                '</span>' +
+                '<span class="text-xs font-bold text-[var(--primary)] tabular-nums whitespace-nowrap">残 ' + formatDays(b.remaining) + '</span>' +
+              '</label>'
+            );
+          }).join('');
+
+          Array.prototype.forEach.call(radiosEl.querySelectorAll('input[name="leave-bucket"]'), function (r) {
+            r.addEventListener('change', function () {
+              state.selectedBucketId = r.value;
+              renderStaffApplyStep();
+            });
+          });
+        } else {
+          bucketStep.classList.add('hidden');
+        }
+
+        var fullBtn = document.getElementById('btn-dur-full');
+        var halfBtn = document.getElementById('btn-dur-half');
+        var activeCls = 'tap-btn py-3 px-3 rounded-xl border-2 border-[var(--primary)] soft-primary text-sm font-bold text-[var(--foreground)] cursor-pointer transition';
+        var idleCls = 'tap-btn py-3 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition';
+        fullBtn.className = state.selectedDuration === 1.0 ? activeCls : idleCls;
+        halfBtn.className = state.selectedDuration === 0.5 ? activeCls : idleCls;
+
+        var activeB = getBucket(state.selectedPersonaId, state.selectedBucketId);
+        var after = Number((activeB.remaining - state.selectedDuration).toFixed(1));
+        var submitBtn = document.getElementById('btn-submit-leave');
+        var errMsg = document.getElementById('leave-insufficient-msg');
+
+        if (after < 0) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '残日数が足りません';
+          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          errMsg.textContent = '現在の保有日数 ' + formatDays(activeB.remaining) + ' のため、' + formatDays(state.selectedDuration) + ' の申請はできません。';
+          errMsg.classList.remove('hidden');
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '📨 店舗責任者へ申請を送る（' + formatDays(activeB.remaining) + ' → ' + formatDays(after) + '）';
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          errMsg.classList.add('hidden');
+        }
+      }
+
+      // ================================================================
+      // 画面3：店舗責任者の画面（確認・承認だけ）
+      // ================================================================
+      function renderMgr() {
+        var pending = state.requests.filter(function (r) { return r.status === 'pending'; });
+        var processed = state.requests.filter(function (r) { return r.status !== 'pending'; });
+
+        document.getElementById('mgr-pending-badge').textContent = String(pending.length);
+        document.getElementById('mgr-pending-subtitle').textContent = pending.length > 0
+          ? 'あと ' + pending.length + ' 件の確認待ちがあります'
+          : 'いま確認待ちはありません';
+
+        var listEl = document.getElementById('mgr-pending-list');
+        if (pending.length === 0) {
+          listEl.innerHTML =
+            '<div class="rounded-2xl border soft-success p-6 text-center space-y-1">' +
+              '<div class="text-2xl">🎉</div>' +
+              '<div class="text-sm font-bold text-[var(--foreground)]">いま確認待ちの申請はありません</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">スタッフ画面から新しく申請を送ると、ここに届きます。</div>' +
+            '</div>';
+        } else {
+          listEl.innerHTML = pending.map(function (r) {
+            var p = getPersona(r.personaId);
+            var b = getBucket(r.personaId, r.bucketId);
+            var after = Number((b.remaining - r.duration).toFixed(1));
+            var enough = after >= 0;
+            var isReturning = state.returningReqId === r.id;
+
+            var memoHtml = r.memo
+              ? '<div class="rounded-lg bg-white border border-[var(--card-border)] px-3 py-1.5 text-xs text-[var(--foreground)]">メモ：' + escapeHtml(r.memo) + '</div>'
+              : '';
+
+            var returnPanelHtml = '';
+            if (isReturning) {
+              returnPanelHtml =
+                '<div class="rounded-xl border soft-warning p-3 space-y-2.5">' +
+                  '<div class="text-xs font-bold text-[var(--foreground)]">スタッフに伝える理由をえらんでください：</div>' +
+                  '<div class="flex flex-col gap-1.5">' +
+                    RETURN_REASONS.map(function (reason) {
+                      return (
+                        '<button type="button" data-action="confirm-return" data-req-id="' + escapeHtml(r.id) + '" data-reason="' + escapeHtml(reason) + '" ' +
+                          'class="tap-btn w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-white hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">' +
+                          '↩️ ' + escapeHtml(reason) +
+                        '</button>'
+                      );
+                    }).join('') +
+                  '</div>' +
+                  '<div class="pt-1 flex gap-1.5">' +
+                    '<input type="text" data-custom-reason-input="' + escapeHtml(r.id) + '" value="' + escapeHtml(state.customReturnNote) + '" placeholder="その他の理由を入力..." ' +
+                      'class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-white text-xs text-[var(--foreground)]" />' +
+                    '<button type="button" data-action="confirm-custom-return" data-req-id="' + escapeHtml(r.id) + '" ' +
+                      'class="tap-btn px-3 py-1.5 rounded-lg bg-[var(--warning)] text-white text-xs font-bold cursor-pointer whitespace-nowrap">' +
+                      '送信' +
+                    '</button>' +
+                  '</div>' +
+                  '<button type="button" data-action="cancel-return" data-req-id="' + escapeHtml(r.id) + '" ' +
+                    'class="tap-btn w-full py-1 text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">' +
+                    'キャンセル' +
+                  '</button>' +
+                '</div>';
+            }
+
+            return (
+              '<div class="rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 space-y-3">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-base font-bold text-[var(--foreground)]">' + escapeHtml(p.name) + ' さん <span class="text-xs font-semibold text-[var(--muted-foreground)]">(' + escapeHtml(p.code) + ')</span></div>' +
+                    '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(p.facility) + '</div>' +
+                  '</div>' +
+                  '<span class="px-2 py-0.5 rounded-md border soft-primary text-[11px] font-bold text-[var(--primary)] whitespace-nowrap">' + escapeHtml(b.shortTag) + '</span>' +
+                '</div>' +
+
+                '<div class="text-base font-bold text-[var(--foreground)] tabular-nums">' +
+                  escapeHtml(r.date) + ' ／ ' + escapeHtml(r.durationLabel) +
+                '</div>' +
+
+                '<div class="flex flex-wrap items-center gap-2 text-xs">' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-full border ' + (r.shiftChecked ? 'soft-success text-[var(--success)]' : 'soft-warning text-[var(--warning)]') + ' font-bold">' +
+                    (r.shiftChecked ? '☑️ シフト相談済' : '⚠️ シフト未確認') +
+                  '</span>' +
+                  '<span class="text-[var(--muted-foreground)] tabular-nums">' +
+                    '現在 <strong>' + formatDays(b.remaining) + '</strong> → 承認後 <strong class="' + (enough ? 'text-[var(--primary)]' : 'text-[var(--error)]') + '">' + formatDays(after) + '</strong>' +
+                  '</span>' +
+                '</div>' +
+
+                memoHtml +
+
+                '<div class="flex items-center gap-2 pt-0.5">' +
+                  '<button type="button" data-action="approve" data-req-id="' + escapeHtml(r.id) + '" ' + (enough ? '' : 'disabled ') +
+                    'class="tap-btn flex-1 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer ' + (enough ? '' : 'opacity-50 cursor-not-allowed') + '">' +
+                    '✅ 確認して承認する' +
+                  '</button>' +
+                  '<button type="button" data-action="open-return" data-req-id="' + escapeHtml(r.id) + '" ' +
+                    'class="tap-btn px-3 py-3 rounded-xl border border-[var(--border)] bg-white hover:bg-[var(--secondary)] text-xs font-bold text-[var(--muted-foreground)] cursor-pointer whitespace-nowrap">' +
+                    '↩️ 日程相談（差戻し）' +
+                  '</button>' +
+                '</div>' +
+
+                returnPanelHtml +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        document.getElementById('mgr-processed-summary').textContent = '処理ずみの申請を見る（' + processed.length + '件）';
+        var procEl = document.getElementById('mgr-processed-list');
+        if (processed.length === 0) {
+          procEl.innerHTML = '<p class="text-xs text-[var(--muted-foreground)]">まだ処理ずみの申請はありません。</p>';
+        } else {
+          procEl.innerHTML = processed.map(function (r) {
+            var p = getPersona(r.personaId);
+            var b = getBucket(r.personaId, r.bucketId);
+            var badge = r.status === 'approved' ? '✅ 承認済み' : '↩️ 日程相談（差戻し）';
+            var badgeCls = r.status === 'approved' ? 'text-[var(--success)]' : 'text-[var(--error)]';
+            var reasonLine = (r.status === 'returned' && r.returnReason)
+              ? '<div class="text-[11px] text-[var(--error)] mt-0.5">理由：' + escapeHtml(r.returnReason) + '</div>'
+              : '';
+            return (
+              '<div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3 py-2 text-xs">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="truncate"><strong>' + escapeHtml(p.name) + '</strong> ' + escapeHtml(shortDate(r.date)) + ' ' + escapeHtml(r.durationLabel) + '（' + escapeHtml(b.shortTag) + '）</span>' +
+                  '<span class="font-bold whitespace-nowrap ' + badgeCls + '">' + badge + '</span>' +
+                '</div>' +
+                reasonLine +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-custom-reason-input]'), function (inp) {
+          inp.addEventListener('input', function () {
+            state.customReturnNote = inp.value;
+          });
+        });
+
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-action]'), function (btn) {
+          btn.addEventListener('click', function () {
+            var act = btn.getAttribute('data-action');
+            var reqId = btn.getAttribute('data-req-id');
+            if (act === 'approve') {
+              handleMgrApprove(reqId);
+            } else if (act === 'open-return') {
+              state.returningReqId = (state.returningReqId === reqId) ? '' : reqId;
+              state.customReturnNote = '';
+              renderMgr();
+            } else if (act === 'cancel-return') {
+              state.returningReqId = '';
+              state.customReturnNote = '';
+              renderMgr();
+            } else if (act === 'confirm-return') {
+              handleMgrReturn(reqId, btn.getAttribute('data-reason') || '日程相談をお願いします');
+            } else if (act === 'confirm-custom-return') {
+              var note = state.customReturnNote.trim();
+              if (!note) {
+                showToast('差戻し理由を入力するか候補を押してください');
+                return;
+              }
+              handleMgrReturn(reqId, note);
+            }
+          });
+        });
+      }
+
+      function findRequest(reqId) {
+        for (var i = 0; i < state.requests.length; i++) {
+          if (state.requests[i].id === reqId) return state.requests[i];
+        }
+        return null;
+      }
+
+      function handleMgrApprove(reqId) {
+        var req = findRequest(reqId);
+        if (!req || req.status !== 'pending') return;
+        var p = getPersona(req.personaId);
+        var b = getBucket(req.personaId, req.bucketId);
+        if (b.remaining < req.duration) return;
+
+        b.remaining = Number((b.remaining - req.duration).toFixed(1));
+        b.used = Number((b.used + req.duration).toFixed(1));
+        if (typeof b.byteCarryRemaining === 'number' && b.byteCarryRemaining > 0) {
+          b.byteCarryRemaining = Number(Math.max(0, b.byteCarryRemaining - req.duration).toFixed(1));
+        }
+        req.status = 'approved';
+        state.returningReqId = '';
+        state.customReturnNote = '';
+        showToast(p.name + ' さんの有休を承認しました');
+        renderAll();
+      }
+
+      function handleMgrReturn(reqId, reason) {
+        var req = findRequest(reqId);
+        if (!req || req.status !== 'pending') return;
+        var p = getPersona(req.personaId);
+        req.status = 'returned';
+        req.returnReason = String(reason || '').slice(0, 80);
+        state.returningReqId = '';
+        state.customReturnNote = '';
+        showToast(p.name + ' さんの申請を日程相談として差戻しました');
+        renderAll();
+      }
+
+      function buildApprovedCsv() {
+        var lines = ['"申請ID","スタッフCODE","氏名","施設","有休枠","取得日","区分","日数","メモ","状態"'];
+        state.requests.filter(function (r) { return r.status === 'approved'; }).forEach(function (r) {
+          var p = getPersona(r.personaId);
+          var b = getBucket(r.personaId, r.bucketId);
+          lines.push([r.id, p.code, p.name, p.facility, b.shortTag, r.date, r.durationLabel, r.duration, r.memo || '', '承認済']
+            .map(function (c) { return '"' + sanitizeCell(c).replace(/"/g, '""') + '"'; }).join(','));
+        });
+        return lines.join('\r\n');
+      }
+
+      function renderAll() {
+        renderPersonaSelector();
+        renderStaffHome();
+        renderStaffApplyStep();
+        renderMgr();
+        updatePhoneHeader();
+      }
+
+      // ================================================================
+      // イベント設定
+      // ================================================================
+      document.getElementById('role-btn-line').addEventListener('click', function () { switchRole('line'); });
+      document.getElementById('role-btn-staff').addEventListener('click', function () { switchRole('staff'); });
+      document.getElementById('role-btn-mgr').addEventListener('click', function () { switchRole('mgr'); });
+
+      document.getElementById('auth-btn-code').addEventListener('click', function () {
+        setAuthMode('code');
+        setAuthCardOpen(true);
+        if (state.role !== 'line') switchRole('line');
+      });
+      document.getElementById('auth-btn-pin').addEventListener('click', function () {
+        setAuthMode('pin');
+        setAuthCardOpen(true);
+        if (state.role !== 'line') switchRole('line');
+      });
+
+      document.getElementById('btn-font-toggle').addEventListener('click', function () {
+        var large = document.documentElement.classList.toggle('font-large');
+        this.textContent = large ? '文字: 大' : '文字: 標準';
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', function () {
+        state.personas = createInitialPersonas();
+        state.requests = createInitialRequests();
+        state.selectedPersonaId = 'suzuki';
+        state.selectedBucketId = 'fp_part';
+        state.selectedDuration = 1.0;
+        state.pinInput = '';
+        state.pinAttemptsLeft = 5;
+        state.returningReqId = '';
+        state.customReturnNote = '';
+        state.authUsedLabel = '未確認';
+        document.getElementById('input-staff-code').value = '';
+        document.getElementById('input-staff-birthday').value = '';
+        document.getElementById('leave-memo-input').value = '';
+        document.getElementById('auth-code-error').classList.add('hidden');
+        document.getElementById('pin-feedback').textContent = 'お試し用PIN：1234（5回連続ミスで自動ロック）';
+        document.getElementById('pin-feedback').className = 'text-xs min-h-[1.2rem] text-center text-[var(--muted-foreground)]';
+        renderPinDots();
+        setStaffView('home');
+        setAuthCardOpen(true);
+        renderAll();
+        showToast('初期状態にもどしました');
+      });
+
+      // 画面1：公式LINE リッチメニュー＆本人確認
+      document.getElementById('btn-richmenu-leave').addEventListener('click', function () {
+        setAuthCardOpen(true);
+        if (state.authMode === 'code') {
+          document.getElementById('input-staff-code').focus();
+        }
+      });
+      document.getElementById('btn-richmenu-shift').addEventListener('click', function () {
+        showToast('※既存のシフト連絡メニュー（試作デモでは対象外）');
+      });
+      document.getElementById('btn-richmenu-faq').addEventListener('click', function () {
+        showToast('※既存のよくある質問メニュー（試作デモでは対象外）');
+      });
+      document.getElementById('btn-toggle-auth-card').addEventListener('click', function () {
+        setAuthCardOpen(false);
+      });
+
+      document.getElementById('btn-autofill-demo').addEventListener('click', function () {
+        var p = getPersona(state.selectedPersonaId);
+        document.getElementById('input-staff-code').value = p.code;
+        document.getElementById('input-staff-birthday').value = p.birthday;
+        document.getElementById('auth-code-error').classList.add('hidden');
+        showToast(p.name + ' さんの架空値を入力しました');
+      });
+
+      document.getElementById('auth-code-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var codeVal = document.getElementById('input-staff-code').value.trim();
+        var bdayVal = document.getElementById('input-staff-birthday').value.trim().replace(/[^0-9]/g, '');
+        var errEl = document.getElementById('auth-code-error');
+
+        var matched = findPersonaByCode(codeVal);
+        if (!matched || matched.birthday !== bdayVal) {
+          errEl.textContent = 'CODEまたは誕生日4桁が一致しません。下のダミー値または「自動入力して試す」をお使いください。';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        state.authUsedLabel = 'CODE＋誕生日（会話案）';
+        selectPersona(matched.id);
+        switchRole('staff');
+        showToast(matched.name + ' さんの保有日数を表示しました');
+      });
+
+      document.getElementById('btn-quick-switch-pin').addEventListener('click', function () {
+        setAuthMode('pin');
+      });
+      document.getElementById('btn-quick-switch-code').addEventListener('click', function () {
+        setAuthMode('code');
+      });
+
+      document.getElementById('pin-name-select').addEventListener('change', function () {
+        state.selectedPersonaId = this.value;
+        state.selectedBucketId = getPersona(this.value).buckets[0].id;
+        renderPersonaSelector();
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pin-key]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-pin-key');
+          if (key === 'clear') state.pinInput = '';
+          else if (key === 'back') state.pinInput = state.pinInput.slice(0, -1);
+          else if (state.pinInput.length < 4) state.pinInput += key;
+          renderPinDots();
+        });
+      });
+
+      document.getElementById('btn-submit-pin').addEventListener('click', function () {
+        var fb = document.getElementById('pin-feedback');
+        if (state.pinAttemptsLeft <= 0) {
+          fb.textContent = '5回連続ミスでロック中です（上のリセットで解除できます）';
+          fb.className = 'text-xs min-h-[1.2rem] text-center font-bold text-[var(--error)]';
+          return;
+        }
+        var pid = document.getElementById('pin-name-select').value;
+        var p = getPersona(pid);
+        if (state.pinInput === p.pin) {
+          state.pinAttemptsLeft = 5;
+          state.pinInput = '';
+          renderPinDots();
+          if (document.getElementById('pin-remember-checkbox').checked) {
+            writeRememberedPersonaId(pid);
+            state.authUsedLabel = '4桁PIN＋端末記憶（安全推奨案）';
+          } else {
+            state.authUsedLabel = '本人4桁PIN（安全推奨案）';
+          }
+          renderPinRememberedBanner();
+          selectPersona(pid);
+          switchRole('staff');
+          showToast(p.name + ' さんの画面を開きました');
+        } else {
+          state.pinAttemptsLeft = Math.max(0, state.pinAttemptsLeft - 1);
+          state.pinInput = '';
+          renderPinDots();
+          fb.textContent = state.pinAttemptsLeft === 0
+            ? '5回連続ミスで自動ロックしました（リセットで解除）'
+            : 'PINが違います（お試し用：1234 ／ 残り ' + state.pinAttemptsLeft + '回）';
+          fb.className = 'text-xs min-h-[1.2rem] text-center font-bold text-[var(--error)]';
+        }
+      });
+
+      document.getElementById('btn-open-remembered').addEventListener('click', function () {
+        var remId = readRememberedPersonaId();
+        if (!remId) return;
+        state.authUsedLabel = '端末記憶（次回入力ゼロ）';
+        selectPersona(remId);
+        switchRole('staff');
+        showToast(getPersona(remId).name + ' さんの画面をすぐ開きました');
+      });
+
+      document.getElementById('btn-forget-device').addEventListener('click', function () {
+        writeRememberedPersonaId('');
+        renderPinRememberedBanner();
+        showToast('このスマホの記憶を解除しました');
+      });
+
+      // 画面2：スタッフ画面
+      document.getElementById('btn-staff-back-line').addEventListener('click', function () {
+        setAuthCardOpen(true);
+        switchRole('line');
+      });
+      document.getElementById('btn-start-leave-apply').addEventListener('click', function () {
+        renderStaffApplyStep();
+        setStaffView('apply');
+      });
+      document.getElementById('btn-leave-back-home').addEventListener('click', function () {
+        setStaffView('home');
+      });
+      document.getElementById('btn-dur-full').addEventListener('click', function () {
+        state.selectedDuration = 1.0;
+        renderStaffApplyStep();
+      });
+      document.getElementById('btn-dur-half').addEventListener('click', function () {
+        state.selectedDuration = 0.5;
+        renderStaffApplyStep();
+      });
+
+      document.getElementById('leave-apply-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var b = getBucket(state.selectedPersonaId, state.selectedBucketId);
+        if (b.remaining < state.selectedDuration) return;
+        var dateVal = document.getElementById('leave-date-input').value;
+        var durLabel = state.selectedDuration === 1.0 ? '1日（全休）' : '半日（0.5日）';
+        var memoVal = document.getElementById('leave-memo-input').value.trim();
+
+        state.requests.unshift({
+          id: 'REQ-' + state.nextReqSeq++,
+          personaId: state.selectedPersonaId,
+          bucketId: b.id,
+          date: dateVal,
+          duration: state.selectedDuration,
+          durationLabel: durLabel,
+          shiftChecked: document.getElementById('leave-shift-checked').checked,
+          memo: memoVal,
+          status: 'pending',
+          returnReason: '',
+          createdAt: nowLabel()
+        });
+        document.getElementById('leave-memo-input').value = '';
+        document.getElementById('staff-done-detail').textContent = dateVal + ' ／ ' + durLabel + '（' + b.shortTag + '）';
+        renderAll();
+        setStaffView('done');
+      });
+
+      document.getElementById('btn-done-back-home').addEventListener('click', function () {
+        setStaffView('home');
+      });
+      document.getElementById('btn-done-jump-mgr').addEventListener('click', function () {
+        switchRole('mgr');
+      });
+
+      // 画面3：総務連携・サイボウズ貼付メニュー
+      document.getElementById('btn-copy-approved-text').addEventListener('click', function () {
+        var approved = state.requests.filter(function (r) { return r.status === 'approved'; });
+        if (approved.length === 0) {
+          showToast('承認ずみの申請がありません');
+          return;
+        }
+        var lines = ['【承認済み有休（ダミー）】'].concat(approved.map(function (r) {
+          var p = getPersona(r.personaId);
+          var b = getBucket(r.personaId, r.bucketId);
+          return '・' + r.date + ' ' + p.name + '（' + p.code + '／' + b.shortTag + '）' + r.durationLabel;
+        }));
+        copyTextSafe(lines.join('\n'), 'サイボウズ貼付文をコピーしました');
+      });
+
+      document.getElementById('btn-export-approved-csv').addEventListener('click', function () {
+        triggerDownload('FP承認済有休一覧_ダミー.csv', buildApprovedCsv(), 'text/csv;charset=utf-8;');
+      });
+
+      // モーダル1：裏側の仕組み
+      document.getElementById('btn-open-notes-modal').addEventListener('click', function () {
+        document.getElementById('notes-modal-root').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-notes-modal').addEventListener('click', function () {
+        document.getElementById('notes-modal-root').classList.add('hidden');
+      });
+      document.getElementById('notes-modal-root').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.add('hidden');
+      });
+
+      // モーダル2：出力プレビュー
+      document.getElementById('btn-close-export-modal').addEventListener('click', function () {
+        document.getElementById('export-modal-root').classList.add('hidden');
+      });
+      document.getElementById('export-modal-root').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.add('hidden');
+      });
+      document.getElementById('btn-copy-preview-text').addEventListener('click', function () {
+        var text = document.getElementById('export-preview-textarea').value;
+        copyTextSafe(text, '全文をコピーしました');
+      });
+
+      // 初期描画
+      setAuthMode('code');
+      renderAll();
+      switchRole('line');
+    })();
+  </script>
+</body>
+</html>
