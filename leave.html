@@ -123,6 +123,16 @@
         </div>
       </div>
 
+      <!-- 本番時の閲覧範囲に関する安心説明（upstream cff3cbd 継承） -->
+      <div class="rounded-xl border soft-success px-3 py-2 text-xs text-[var(--foreground)] leading-relaxed space-y-0.5">
+        <div class="font-bold text-[var(--success)]">
+          🔒 本番ではログインした「本人1人分」しか表示されません（見本のため全員分を切替可能）
+        </div>
+        <div class="text-[var(--muted-foreground)]">
+          バイト・常勤は自分の残日数と申請だけ／店舗責任者は担当店舗の承認だけ／本社は全店舗集計のみ管理
+        </div>
+      </div>
+
       <!-- 3画面ロール切替タブ -->
       <nav aria-label="表示するスマホ画面を選択" class="flex overflow-x-auto sm:flex-wrap gap-2 pb-0.5">
         <button id="role-btn-line" type="button"

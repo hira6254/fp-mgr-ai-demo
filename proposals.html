@@ -77,6 +77,18 @@
       <div class="rounded-xl border soft-primary px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
         <strong>※ すべて架空のダミーデータで動く試作プレビューです。</strong>社外秘・実データ・実認証情報は含まれていません。PC・スマホのどちらでもそのまま触っていただけます。
       </div>
+
+      <!-- 本番時の閲覧範囲に関する安心説明（upstream cff3cbd 継承） -->
+      <div class="rounded-xl border soft-success px-3.5 py-2.5 text-xs text-[var(--foreground)] leading-relaxed space-y-1">
+        <div class="font-bold text-[var(--success)]">
+          🔒 本番ではログインした「本人1人分」しか表示されません（見本のため全員分を切替可能にしています）
+        </div>
+        <div class="text-[var(--muted-foreground)] space-y-0.5">
+          <div>・<strong>バイト・常勤の方</strong>：自分の残り日数と申請ボタンだけ（他人の名前・有休や責任者画面は一切見えません）</div>
+          <div>・<strong>店舗責任者（MGR）</strong>：自分の担当店舗の申請承認と、自分の経費精算だけ</div>
+          <div>・<strong>本社（総務・管理）</strong>：全店舗の承認済み集計データのみ管理</div>
+        </div>
+      </div>
     </header>
 
     <!-- 独立3ページ カード一覧 -->
