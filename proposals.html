@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2744" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2744'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f2744'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='72' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
-  <title>FP 業務改善 3つの試作デモ ポータル｜小林さん・大道さんスレッド対応版</title>
+  <title>FP 業務改善 3つの試作デモ ポータル</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -26,7 +26,6 @@
       --primary-foreground: #ffffff;
       --secondary: #e2e8f0;
       --success: #15803d;
-      --warning: #b45309;
     }
     html { font-size: 16px; }
     html.font-large { font-size: 18px; }
@@ -34,37 +33,29 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
       -webkit-text-size-adjust: 100%;
     }
-    .soft-primary {
-      background-color: color-mix(in srgb, var(--primary) 8%, transparent);
-      border-color: color-mix(in srgb, var(--primary) 24%, transparent);
-    }
     .soft-success {
-      background-color: color-mix(in srgb, var(--success) 10%, transparent);
-      border-color: color-mix(in srgb, var(--success) 26%, transparent);
-    }
-    .soft-warning {
-      background-color: color-mix(in srgb, var(--warning) 10%, transparent);
-      border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+      background-color: color-mix(in srgb, var(--success) 9%, transparent);
+      border-color: color-mix(in srgb, var(--success) 24%, transparent);
     }
     .tap-btn { touch-action: manipulation; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="w-full max-w-4xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+  <div class="w-full max-w-4xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-5">
 
-    <!-- ヘッダー -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+    <!-- ヘッダー（すっきり1枠） -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="shrink-0 w-11 h-11 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base">
+          <div class="shrink-0 w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm">
             FP
           </div>
           <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)] leading-snug">
-              FP 業務改善 3つの試作デモ ポータル
+            <h1 class="text-lg font-bold text-[var(--foreground)] leading-snug">
+              FP 業務改善 3つの試作デモ
             </h1>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
-              サイボウズ相談スレッド（小林さん・大道さん・平林さん）で合意した3テーマを、それぞれ独立ページで体験できます
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              使う人の目的にしぼった、シンプル見本（すべて架空データ）
             </p>
           </div>
         </div>
@@ -74,164 +65,106 @@
         </button>
       </div>
 
-      <div class="rounded-xl border soft-primary px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
-        <strong>※ すべて架空のダミーデータで動く試作プレビューです。</strong>社外秘・実データ・実認証情報は含まれていません。PC・スマホのどちらでもそのまま触っていただけます。
-      </div>
-
-      <!-- 本番時の閲覧範囲に関する安心説明（upstream cff3cbd 継承） -->
-      <div class="rounded-xl border soft-success px-3.5 py-2.5 text-xs text-[var(--foreground)] leading-relaxed space-y-1">
-        <div class="font-bold text-[var(--success)]">
-          🔒 本番ではログインした「本人1人分」しか表示されません（見本のため全員分を切替可能にしています）
-        </div>
-        <div class="text-[var(--muted-foreground)] space-y-0.5">
-          <div>・<strong>バイト・常勤の方</strong>：自分の残り日数と申請ボタンだけ（他人の名前・有休や責任者画面は一切見えません）</div>
-          <div>・<strong>店舗責任者（MGR）</strong>：自分の担当店舗の申請承認と、自分の経費精算だけ</div>
-          <div>・<strong>本社（総務・管理）</strong>：全店舗の承認済み集計データのみ管理</div>
-        </div>
-      </div>
+      <p class="rounded-xl border soft-success px-3.5 py-2 text-xs text-[var(--foreground)] leading-relaxed">
+        <strong class="text-[var(--success)]">🔒 本番では「本人1人分」しか表示されません。</strong>見本では確認用に全員分を切り替えられるようにしています。
+      </p>
     </header>
 
-    <!-- 独立3ページ カード一覧 -->
+    <!-- 独立3ページ カード一覧（誰が・何のために使うかだけ！） -->
     <main class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
       <!-- ① 経費精算書 -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">
-              ① 経費精算書
-            </span>
-            <span class="text-xs font-semibold text-[var(--success)]">独立ページ</span>
-          </div>
-          <h2 class="text-base font-bold text-[var(--foreground)] leading-snug">
-            かんたん経費精算デモ
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">① 経費精算書</div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">
+            🚃 かんたん経費精算
           </h2>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-            <strong>交通系ICの利用画面スクショ取込</strong>・<strong>他店舗応援えらび</strong>・<strong>旅費／FPスマイル領収書撮影</strong>から、会社指定エクセル形式へ自動移行する体験ができます。
+          <p class="text-xs text-[var(--primary)] font-semibold">
+            使う人：店舗責任者（社員）
           </p>
-          <ul class="text-xs text-[var(--foreground)] space-y-1.5 pl-4 list-disc leading-relaxed">
-            <li>ICスクショ内の私用利用は自動OFF</li>
-            <li>定期区間は自動引き算（乗越差額のみ）</li>
-            <li>会社指定Excel書式プレビュー＆出力</li>
-          </ul>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            領収書やICスクショを取り込んで、会社指定のエクセルを出すだけ。
+          </p>
         </div>
 
-        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+        <div class="space-y-2">
           <a href="./expense.html"
             class="tap-btn block w-full text-center py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition">
-            🚃 ① 経費精算デモを開く
+            開く
           </a>
           <button id="btn-copy-expense" type="button"
-            class="tap-btn w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
-            📋 ①の共有URLをコピー
+            class="tap-btn w-full py-2 text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
+            URLをコピー
           </button>
         </div>
       </section>
 
       <!-- ② 有休確認・個人申請 -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">
-              ② 有休確認・申請
-            </span>
-            <span class="text-xs font-semibold text-[var(--success)]">独立ページ</span>
-          </div>
-          <h2 class="text-base font-bold text-[var(--foreground)] leading-snug">
-            有休かんたん確認＆個人申請デモ
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">② 有休確認・申請</div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">
+            📅 有休かんたん申請
           </h2>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-            サイボウズがない常勤者・アルバイトが<strong>公式LINEボタン</strong>から残日数確認→直接申請し、<strong>店舗責任者は確認・承認ボタンを押すだけ</strong>の流れを体験できます。
+          <p class="text-xs text-[var(--primary)] font-semibold">
+            使う人：スタッフ ／ 店舗責任者
           </p>
-          <ul class="text-xs text-[var(--foreground)] space-y-1.5 pl-4 list-disc leading-relaxed">
-            <li>「CODE＋誕生日」と「安全4桁PIN」を比較切替</li>
-            <li>掛け持ち2枠・社員登用時の繰越にも対応</li>
-            <li>承認／日程相談（差戻し）＆総務CSV出力</li>
-          </ul>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            LINEから残日数を見て申請。責任者は確認して承認ボタンを押すだけ。
+          </p>
         </div>
 
-        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+        <div class="space-y-2">
           <a href="./leave.html"
             class="tap-btn block w-full text-center py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition">
-            📅 ② 有休申請デモを開く
+            開く
           </a>
           <button id="btn-copy-leave" type="button"
-            class="tap-btn w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
-            📋 ②の共有URLをコピー
+            class="tap-btn w-full py-2 text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
+            URLをコピー
           </button>
         </div>
       </section>
 
-      <!-- ③ 最新マニュアル・申請ルール検索（AI-MGR） -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">
-              ③ AI-MGR検索
-            </span>
-            <span class="text-xs font-semibold text-[var(--success)]">独立ページ</span>
-          </div>
-          <h2 class="text-base font-bold text-[var(--foreground)] leading-snug">
-            最新マニュアル・申請ルール検索（AI-MGR）
+      <!-- ③ AI-MGR検索 -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">③ 最新ルール検索</div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">
+            🤖 FP AI-MGR
           </h2>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-            散らばった情報から<strong>会社としての最新の正解・対応手順・各種申請ルール</strong>をすぐ確認。上長へ相談すべき事案かも一目で判定します。
+          <p class="text-xs text-[var(--primary)] font-semibold">
+            使う人：店舗責任者（社員）
           </p>
-          <ul class="text-xs text-[var(--foreground)] space-y-1.5 pl-4 list-disc leading-relaxed">
-            <li>所得税相談・業務中のケガ（労災）を収録</li>
-            <li>クライアント契約質問の上長エスカレ判定</li>
-            <li>「📝 申請・社内ルール」新タブ＆最新版バッジ</li>
-          </ul>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            迷った時に質問すると、上長相談の要否と最新の手順3つがすぐ分かる。
+          </p>
         </div>
 
-        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+        <div class="space-y-2">
           <a href="./index.html"
             class="tap-btn block w-full text-center py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition">
-            🤖 ③ AI-MGRデモを開く
+            開く
           </a>
           <button id="btn-copy-aimgr" type="button"
-            class="tap-btn w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
-            📋 ③の共有URLをコピー
+            class="tap-btn w-full py-2 text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
+            URLをコピー
           </button>
         </div>
       </section>
     </main>
 
-    <!-- 次の本番化に向けて確認する3点 -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">
-          📋 試作の確認後、本番化に向けて揃えたい「3つの元データ」
-        </h2>
-        <button id="btn-copy-all-urls" type="button"
-          class="tap-btn px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--primary)] cursor-pointer transition">
-          📋 3ページ分の案内文をまとめてコピー
-        </button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
-        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3.5 space-y-1">
-          <div class="font-bold text-[var(--primary)]">① 経費精算書用</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            会社指定の「経費精算書Excel」の空フォーマット（原本）と、申請ルール（締切日・宛名など）
-          </p>
-        </div>
-        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3.5 space-y-1">
-          <div class="font-bold text-[var(--primary)]">② 有休システム用</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            総務が管理している有休残日数データ（Excel/CSVの列見本）、掛け持ち枠の扱い、公式LINE管理権限
-          </p>
-        </div>
-        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3.5 space-y-1">
-          <div class="font-bold text-[var(--primary)]">③ AI-MGR検索用</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            現場でよく迷う上位15〜20件の最新マニュアル・申請ルール（まずは少数からスタートして順次追加）
-          </p>
-        </div>
-      </div>
-    </section>
+    <!-- まとめて共有ボタン（控えめに1つだけ） -->
+    <div class="text-center pt-1">
+      <button id="btn-copy-all-urls" type="button"
+        class="tap-btn px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
+        📋 3ページ分の案内文をまとめてコピー
+      </button>
+    </div>
 
-    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
-      ファインプランニング 業務改善試作ポータル（架空データ専用・社外秘情報なし）
+    <footer class="text-center text-xs text-[var(--muted-foreground)]">
+      ※ 試作の確認後、本番化に向けて①指定エクセル空様式・②有休残データ見本・③よくある最新マニュアルをご共有ください。
     </footer>
   </div>
 
@@ -275,7 +208,7 @@
         clearTimeout(showToast._t);
         showToast._t = setTimeout(function () {
           el.classList.add('hidden');
-        }, 2800);
+        }, 2600);
       }
 
       function openCopyFallback(text) {
@@ -328,14 +261,14 @@
       });
       document.getElementById('btn-copy-all-urls').addEventListener('click', function () {
         var lines = [
-          '【FP 業務改善 3つの試作デモ（すべて架空ダミーデータ）】',
-          '① 経費精算書（ICスクショ・応援交通費・領収書→指定Excel）：',
+          '【FP 業務改善 3つの試作デモ（架空データ・シンプル版）】',
+          '① かんたん経費精算（ICスクショ・領収書 → 指定Excel）：',
           getPageUrl('./expense.html'),
           '',
-          '② 有休の残日数確認＆個人申請（公式LINE入口・責任者1タップ承認）：',
+          '② 有休かんたん申請（公式LINE → 申請 → 承認だけ）：',
           getPageUrl('./leave.html'),
           '',
-          '③ 最新マニュアル・申請ルール検索（AI-MGR／相談チャット）：',
+          '③ FP AI-MGR（最新の会社見解・手順3つ・上長相談の要否）：',
           getPageUrl('./index.html')
         ];
         copyText(lines.join('\n'), '3ページ分の案内文をコピーしました');

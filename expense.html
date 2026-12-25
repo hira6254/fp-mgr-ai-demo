@@ -11,586 +11,324 @@
   <meta name="theme-color" content="#0f2744" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2744'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f2744'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='72' fill='%23ffffff'%3EFP%3C/text%3E%3C/svg%3E" />
-  <title>① FP かんたん経費精算（試作デモ）｜ICスクショ・応援交通費・領収書→指定Excel</title>
+  <title>経費精算｜FP業務改善デモ</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
-      --background: #f1f5f9;
-      --card: #ffffff;
-      --content: #f8fafc;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --placeholder: #94a3b8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #64748b;
       --primary: #0f2744;
-      --primary-foreground: #ffffff;
-      --secondary: #e2e8f0;
-      --secondary-foreground: #0f172a;
+      --primary-hover: #1a3a63;
       --success: #15803d;
       --warning: #b45309;
-      --error: #b91c1c;
+      --danger: #b91c1c;
     }
-    html {
-      font-size: 16px;
-    }
-    html.font-large {
-      font-size: 18px;
-    }
+    html { font-size: 16px; }
+    html.font-large { font-size: 18px; }
     body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
       -webkit-text-size-adjust: 100%;
     }
-    .soft-primary {
-      background-color: color-mix(in srgb, var(--primary) 10%, transparent);
-      border-color: color-mix(in srgb, var(--primary) 26%, transparent);
-    }
-    .soft-success {
-      background-color: color-mix(in srgb, var(--success) 12%, transparent);
-      border-color: color-mix(in srgb, var(--success) 30%, transparent);
-    }
-    .soft-warning {
-      background-color: color-mix(in srgb, var(--warning) 12%, transparent);
-      border-color: color-mix(in srgb, var(--warning) 32%, transparent);
-    }
-    .soft-error {
-      background-color: color-mix(in srgb, var(--error) 12%, transparent);
-      border-color: color-mix(in srgb, var(--error) 30%, transparent);
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    .tap-btn {
-      touch-action: manipulation;
-    }
-    details > summary {
-      list-style: none;
-    }
-    details > summary::-webkit-details-marker {
-      display: none;
-    }
-    .excel-sheet-table th,
-    .excel-sheet-table td {
-      border: 1px solid #94a3b8;
-      padding: 6px 8px;
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tap-btn { touch-action: manipulation; }
+    .sheet-table th,
+    .sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
       vertical-align: middle;
     }
-    .excel-sheet-table th {
-      background-color: #e2e8f0;
+    .sheet-table th {
+      background-color: #f1f5f9;
       color: #0f172a;
       font-weight: 700;
       white-space: nowrap;
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="w-full max-w-3xl mx-auto px-3 py-3 sm:px-5 sm:py-5 space-y-4">
+<body class="antialiased">
+  <div class="min-h-screen w-full flex flex-col items-center px-3 py-2.5 sm:py-5">
 
-    <!-- ================================================================ -->
-    <!-- 外側：デモ切替バー（説明用・実際の現場スマホには表示されません） -->
-    <!-- ================================================================ -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
-      <!-- 控えめなデモ間ナビゲーション -->
-      <nav aria-label="試作デモ間の移動" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-2 border-b border-[var(--card-border)] text-xs font-semibold">
-        <a href="./proposals.html" class="text-[var(--primary)] hover:underline whitespace-nowrap">← ポータル一覧</a>
-        <span class="text-[var(--border)]">|</span>
-        <span class="text-[var(--foreground)] font-bold whitespace-nowrap">① 経費精算デモ（表示中）</span>
-        <a href="./leave.html" class="text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:underline whitespace-nowrap">② 有休申請デモ</a>
-        <a href="./index.html" class="text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:underline whitespace-nowrap">③ AI-MGR検索デモ</a>
-      </nav>
+    <!-- 外側：1行だけの極薄バー（約40px） -->
+    <nav aria-label="デモ上部バー" class="w-full max-w-[420px] h-10 flex items-center justify-between px-1 mb-2">
+      <a href="./proposals.html"
+        class="tap-btn text-xs font-semibold text-slate-600 hover:text-[#0f2744] hover:underline whitespace-nowrap py-1.5">
+        ← 3つの試作一覧
+      </a>
+      <button id="btn-open-settings" type="button"
+        class="tap-btn text-xs font-semibold text-slate-700 hover:text-[#0f2744] bg-white/80 hover:bg-white border border-slate-200 rounded-full px-3 py-1 transition cursor-pointer whitespace-nowrap">
+        ⚙️ 見本設定
+      </button>
+    </nav>
 
-      <div class="flex flex-wrap items-start justify-between gap-2.5">
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-[var(--foreground)]">
-            🎛️ ① FP かんたん経費精算（デモ切替バー）
-          </h1>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            ※この枠は説明用です。現場のスマホには下の白い画面だけが出ます（すべて架空のダミーデータです）。
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-font-toggle" type="button"
-            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
-            文字: 標準
-          </button>
-          <button id="btn-open-notes-modal" type="button"
-            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
-            💡 裏側の仕組み
-          </button>
-          <button id="btn-reset-demo" type="button"
-            class="tap-btn px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer whitespace-nowrap">
-            ↺ リセット
-          </button>
-        </div>
-      </div>
+    <!-- スマホ画面フレーム（最大420px） -->
+    <div class="w-full max-w-[420px] bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
 
-      <!-- スタッフ・定期設定の1タップ切替 -->
-      <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
-        <div class="text-xs font-semibold text-[var(--muted-foreground)]">申請者・定期区間の例を1タップ切替：</div>
-        <div id="profile-switcher-bar" class="flex flex-wrap gap-1.5"></div>
-      </div>
-    </header>
+      <!-- ヘッダー -->
+      <header class="bg-[#0f2744] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <h1 class="text-base font-bold tracking-tight flex items-center gap-1.5 whitespace-nowrap">
+          <span aria-hidden="true">🚃</span>
+          <span>経費精算</span>
+        </h1>
+        <span id="phone-user-label" class="text-xs text-white/80 truncate">高橋 健一</span>
+      </header>
 
-    <!-- ================================================================ -->
-    <!-- 内側：実際のスマホ画面フレーム（最大420px・スッキリ3入口） -->
-    <!-- ================================================================ -->
-    <div class="w-full max-w-[420px] mx-auto bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl shadow-sm overflow-hidden">
+      <main class="px-5 py-6">
 
-      <!-- スマホ内のシンプル上部バー -->
-      <div class="bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-base shrink-0">🚃</span>
-          <span class="text-sm font-bold truncate">FP かんたん経費精算</span>
-        </div>
-        <span id="phone-user-label" class="text-xs opacity-90 truncate whitespace-nowrap">高橋 健一</span>
-      </div>
+        <!-- ======================================================== -->
+        <!-- ホーム画面（縦3要素のみ） -->
+        <!-- ======================================================== -->
+        <section id="expense-view-menu" class="space-y-7">
 
-      <main class="p-4 sm:p-5 space-y-5">
-
-        <!-- ============================================================ -->
-        <!-- メニュー画面（3つの取込入口 ＋ 今月の明細 ＋ 指定Excel出力） -->
-        <!-- ============================================================ -->
-        <div id="expense-view-menu" class="space-y-5">
-          <!-- タップで定期設定を切替できるピル -->
-          <button id="btn-cycle-expense-profile" type="button"
-            title="デモ用：タップで申請者・定期あり/なしを切替できます"
-            class="tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border soft-primary text-xs text-[var(--foreground)] flex items-center justify-between gap-2 cursor-pointer">
-            <span id="expense-pass-pill-text" class="leading-snug"></span>
-            <span class="shrink-0 font-bold text-[var(--primary)] whitespace-nowrap">切替</span>
-          </button>
-
-          <div class="space-y-2.5">
-            <h2 class="text-base font-bold text-[var(--foreground)] text-center">
-              今日は何を取り込みますか？
-            </h2>
-
-            <!-- Flow A: 交通系ICスクショ取込（目玉機能） -->
-            <button id="btn-go-ic" type="button"
-              class="tap-btn w-full text-left p-4 rounded-2xl border-2 border-[var(--primary)] soft-primary hover:opacity-95 transition cursor-pointer flex items-center gap-3.5">
-              <span class="text-2xl shrink-0">📱</span>
-              <span class="min-w-0 flex-1">
-                <span class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm sm:text-base font-bold text-[var(--foreground)]">交通系ICの利用画面スクショを取り込む</span>
-                  <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">おすすめ</span>
-                </span>
-                <span class="block text-xs text-[var(--muted-foreground)] mt-0.5">私用コンビニは自動OFF・定期区間も自動で引き算</span>
-              </span>
+          <!-- 要素1：主役ボタン1つ -->
+          <div class="space-y-2">
+            <button id="btn-open-intake" type="button"
+              class="tap-btn w-full rounded-2xl bg-[#0f2744] hover:bg-[#1a3a63] text-white px-5 py-5 text-center shadow-sm transition cursor-pointer">
+              <span class="block text-base font-bold leading-snug">📸 領収書・ICスクショを取り込む</span>
             </button>
-
-            <!-- Flow B: 他店舗応援えらび -->
-            <button id="btn-go-support" type="button"
-              class="tap-btn w-full text-left p-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-3.5">
-              <span class="text-2xl shrink-0">🏨</span>
-              <span class="min-w-0">
-                <span class="block text-sm sm:text-base font-bold text-[var(--foreground)]">他店舗（他ホテル）応援をえらぶ</span>
-                <span class="block text-xs text-[var(--muted-foreground)] mt-0.5">応援先を選ぶだけ（定期との差額を自動計算）</span>
-              </span>
-            </button>
-
-            <!-- Flow C: 旅費・雑費の領収書撮影 -->
-            <button id="btn-go-receipt" type="button"
-              class="tap-btn w-full text-left p-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] transition cursor-pointer flex items-center gap-3.5">
-              <span class="text-2xl shrink-0">📸</span>
-              <span class="min-w-0">
-                <span class="block text-sm sm:text-base font-bold text-[var(--foreground)]">旅費・雑費（FPスマイル等）の領収書を撮る</span>
-                <span class="block text-xs text-[var(--muted-foreground)] mt-0.5">新幹線・宿泊・タクシー・お茶菓子代など</span>
-              </span>
-            </button>
-          </div>
-
-          <!-- 今月の精算リスト -->
-          <section class="pt-4 border-t border-[var(--card-border)] space-y-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-xs font-bold text-[var(--muted-foreground)]">今月の精算リスト（2026年12月）</h3>
-              <span id="expense-count-label" class="text-xs text-[var(--muted-foreground)] tabular-nums">0件</span>
-            </div>
-
-            <!-- 小計・合計サマリー -->
-            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1.5 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                  <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
-                  交通費 小計
-                </span>
-                <span id="subtotal-transport-label" class="font-bold text-[var(--foreground)] tabular-nums">¥0</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                  <span class="inline-block w-2 h-2 rounded-full bg-[var(--warning)]"></span>
-                  旅費・雑費 小計
-                </span>
-                <span id="subtotal-travel-misc-label" class="font-bold text-[var(--foreground)] tabular-nums">¥0</span>
-              </div>
-              <div class="pt-1.5 border-t border-[var(--card-border)] flex items-baseline justify-between gap-2">
-                <span class="text-xs font-bold text-[var(--foreground)]">精算合計</span>
-                <span id="expense-total-label" class="text-lg font-bold text-[var(--primary)] tabular-nums">¥0</span>
-              </div>
-            </div>
-
-            <div id="expense-simple-list" class="space-y-2"></div>
-          </section>
-
-          <!-- 一番下の出力アクション -->
-          <div class="space-y-2 pt-1">
-            <button id="btn-open-excel-preview" type="button"
-              class="tap-btn w-full py-3.5 px-4 rounded-2xl border-2 border-[var(--primary)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--primary)] text-sm font-bold transition cursor-pointer">
-              📊 会社指定エクセル書式プレビュー
-            </button>
-            <button id="btn-export-excel" type="button"
-              class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-base font-bold hover:opacity-90 transition cursor-pointer">
-              📥 いつもの会社指定Excel（.xls）で出す
-            </button>
-            <div class="flex items-center justify-center gap-4 pt-1">
-              <button id="btn-copy-tsv-menu" type="button"
-                class="tap-btn py-1 text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
-                📋 Excel貼付用コピー（TSV）
-              </button>
-              <button id="btn-export-csv-menu" type="button"
-                class="tap-btn py-1 text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
-                📄 CSV保存
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- Flow A: 交通系ICの利用画面スクショ取込（目玉機能） -->
-        <!-- ============================================================ -->
-        <div id="expense-view-ic" class="hidden space-y-4">
-          <button id="btn-ic-back" type="button"
-            class="tap-btn inline-flex items-center gap-1 text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-            ← もどる
-          </button>
-
-          <div class="space-y-1">
-            <h2 class="text-lg font-bold text-[var(--foreground)]">📱 交通系ICスクショ取込</h2>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              モバイルICOCA／Suica等の利用履歴スクショを選ぶと、区間と金額を自動読取。私用コンビニ等は自動でチェックを外し、定期区間も引き算します。
+            <p class="text-[11px] text-slate-500 text-center leading-snug">
+              交通系IC履歴・新幹線・宿泊・FPスマイル領収書
             </p>
           </div>
 
-          <!-- 現在の定期設定（ここからも切替可能） -->
-          <div class="rounded-xl border soft-primary px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span id="ic-pass-status-text" class="text-[var(--foreground)] leading-snug"></span>
-            <button id="btn-ic-cycle-profile" type="button"
-              class="tap-btn shrink-0 font-bold text-[var(--primary)] underline cursor-pointer whitespace-nowrap">
-              切替
+          <!-- 要素2：今月の精算リスト（フラット行リスト） -->
+          <div class="space-y-2">
+            <div class="flex items-baseline justify-between gap-2 pb-2.5 border-b border-slate-200">
+              <h2 class="text-sm font-bold text-slate-700">今月の精算リスト</h2>
+              <div class="text-right tabular-nums">
+                <span class="text-xs font-semibold text-slate-500 mr-1">合計</span>
+                <span id="expense-total-label" class="text-xl font-bold text-[#0f2744]">¥0</span>
+              </div>
+            </div>
+            <div id="expense-simple-list" class="divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- 要素3：出力ボタン1つ -->
+          <div class="pt-1">
+            <button id="btn-open-excel-preview" type="button"
+              class="tap-btn w-full rounded-2xl border-2 border-[#0f2744] bg-white hover:bg-slate-50 text-[#0f2744] px-4 py-3.5 text-sm font-bold transition cursor-pointer">
+              📥 会社指定のエクセル形式で出す
             </button>
           </div>
+
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 取込画面 -->
+        <!-- ======================================================== -->
+        <section id="expense-view-intake" class="hidden space-y-5">
+
+          <button id="btn-intake-back" type="button"
+            class="tap-btn inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-[#0f2744] cursor-pointer">
+            ← もどる
+          </button>
 
           <!-- 実ファイル選択 -->
-          <label for="ic-file-input"
-            class="tap-btn block w-full text-center px-4 py-3.5 rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-sm font-bold text-[var(--foreground)] cursor-pointer transition">
-            📷 スマホのIC履歴スクショを選ぶ
-          </label>
-          <input id="ic-file-input" type="file" accept="image/*" class="sr-only" />
-
-          <!-- ワンタップデモサンプル2種 -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">サンプルスクショで試す（1タップ）：</div>
-            <button id="btn-ic-sample-1" type="button"
-              class="tap-btn w-full text-left px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
-              📱 IC履歴スクショ①（他店舗応援：梅田→京都河原町・三宮 3件）
-            </button>
-            <button id="btn-ic-sample-2" type="button"
-              class="tap-btn w-full text-left px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer transition">
-              📱 IC履歴スクショ②（奈良ホテル応援往復＋私用コンビニ1件混在）
-            </button>
+          <div>
+            <label for="intake-file-input"
+              class="tap-btn flex items-center justify-center w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 px-4 py-4 text-sm font-bold cursor-pointer transition text-center">
+              📷 スマホの写真・スクショを選ぶ
+            </label>
+            <input id="intake-file-input" type="file" accept="image/*" class="sr-only" />
           </div>
 
-          <!-- スクショ画像プレビュー -->
-          <div id="ic-preview-box" class="hidden rounded-2xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span id="ic-preview-name" class="font-bold text-[var(--foreground)] truncate"></span>
-              <span class="shrink-0 text-[var(--muted-foreground)]">端末内のみ（送信なし）</span>
-            </div>
-            <div id="ic-upload-demo-note" class="hidden rounded-lg border soft-warning px-2.5 py-1.5 text-xs text-[var(--foreground)]">
-              ※試作デモのため、選択した画像はプレビュー表示のみ行い、下の抽出行はサンプル読取結果を表示しています。
-            </div>
-            <div class="rounded-xl overflow-hidden border border-[var(--border)] bg-white">
-              <img id="ic-preview-img" alt="交通系IC利用履歴スクショプレビュー" class="w-full h-auto block max-h-64 object-contain bg-[#f8fafc]" />
-            </div>
+          <!-- 区切り -->
+          <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span class="flex-1 h-px bg-slate-200"></span>
+            <span class="whitespace-nowrap font-medium text-slate-500">見本で試してみる（タップだけ）</span>
+            <span class="flex-1 h-px bg-slate-200"></span>
           </div>
 
-          <!-- 抽出結果リスト -->
-          <div id="ic-extracted-section" class="hidden pt-3 border-t border-[var(--card-border)] space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-sm font-bold text-[var(--foreground)]">読み取った履歴（チェックして反映）</div>
-              <span id="ic-selected-summary" class="text-xs font-bold text-[var(--primary)] tabular-nums"></span>
-            </div>
-
-            <div id="ic-extracted-list" class="space-y-2.5"></div>
-
-            <button id="btn-import-ic-selected" type="button"
-              class="tap-btn w-full py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-base font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
-              ＋ チェックした交通費をまとめて反映
+          <!-- ワンタップ見本ボタン 3つだけ -->
+          <div class="space-y-2">
+            <button id="btn-sample-ic" type="button"
+              class="tap-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition cursor-pointer flex items-center justify-between gap-2">
+              <span>📱 交通系ICスクショ（応援交通費）</span>
+              <span class="text-slate-400 text-xs shrink-0">試す</span>
             </button>
-          </div>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- Flow B: 他ホテル応援（ホテル名を選ぶだけ） -->
-        <!-- ============================================================ -->
-        <div id="expense-view-support" class="hidden space-y-5">
-          <button id="btn-support-back" type="button"
-            class="tap-btn inline-flex items-center gap-1 text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-            ← もどる
-          </button>
-
-          <h2 class="text-lg font-bold text-[var(--foreground)]">🏨 どこのホテルへ応援に行きましたか？</h2>
-
-          <div id="support-hotel-grid" class="grid grid-cols-2 gap-2.5"></div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="btn-trip-round" type="button"
-              class="tap-btn py-2.5 rounded-xl border-2 border-[var(--primary)] soft-primary text-sm font-bold text-[var(--foreground)] cursor-pointer">
-              往復
+            <button id="btn-sample-smile" type="button"
+              class="tap-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition cursor-pointer flex items-center justify-between gap-2">
+              <span>🎁 FPスマイル領収書（¥1,620）</span>
+              <span class="text-slate-400 text-xs shrink-0">試す</span>
             </button>
-            <button id="btn-trip-oneway" type="button"
-              class="tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">
-              片道
+            <button id="btn-sample-shinkansen" type="button"
+              class="tap-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition cursor-pointer flex items-center justify-between gap-2">
+              <span>🚄 出張の領収書（新幹線 ¥6,680）</span>
+              <span class="text-slate-400 text-xs shrink-0">試す</span>
             </button>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="support-date-input" class="block text-xs font-bold text-[var(--muted-foreground)]">行った日</label>
-            <input id="support-date-input" type="date" value="2026-12-26"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold text-[var(--foreground)]" />
+          <!-- 交通系IC 読取結果パネル -->
+          <div id="intake-ic-panel" class="hidden pt-4 border-t border-slate-200 space-y-4">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <img id="intake-ic-preview-img" alt="交通系IC利用履歴の見本画像" class="w-full h-auto block max-h-64 object-contain" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-slate-800">読み取った履歴</div>
+              <p id="intake-ic-pass-note" class="text-xs text-slate-500"></p>
+            </div>
+
+            <div id="intake-ic-list" class="divide-y divide-slate-100 border-t border-b border-slate-200"></div>
+
+            <button id="btn-add-ic-checked" type="button"
+              class="tap-btn w-full rounded-2xl bg-[#0f2744] hover:bg-[#1a3a63] disabled:opacity-40 disabled:cursor-not-allowed text-white px-4 py-4 text-sm font-bold transition cursor-pointer">
+              ＋ チェックした明細を追加する
+            </button>
           </div>
 
-          <div id="support-result-box" class="rounded-2xl border p-4 text-sm leading-relaxed"></div>
-
-          <button id="btn-add-support-row" type="button"
-            class="tap-btn w-full py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-base font-bold hover:opacity-90 transition cursor-pointer">
-            ＋ この内容で追加する
-          </button>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- Flow C: 旅費・雑費（FPスマイル等）の領収書撮影 -->
-        <!-- ============================================================ -->
-        <div id="expense-view-receipt" class="hidden space-y-4">
-          <button id="btn-receipt-back" type="button"
-            class="tap-btn inline-flex items-center gap-1 text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-            ← もどる
-          </button>
-
-          <h2 class="text-lg font-bold text-[var(--foreground)]">📸 旅費・雑費の領収書を撮る</h2>
-
-          <label for="receipt-file-input"
-            class="tap-btn block w-full text-center px-4 py-4 rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-sm font-bold text-[var(--foreground)] cursor-pointer transition">
-            📷 カメラで撮る・写真を選ぶ
-          </label>
-          <input id="receipt-file-input" type="file" accept="image/*" class="sr-only" />
-
-          <div id="receipt-preview-box" class="hidden rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span id="receipt-preview-name" class="font-bold text-[var(--foreground)] truncate"></span>
-              <span class="shrink-0 text-[var(--muted-foreground)]">端末内プレビューのみ</span>
+          <!-- 領収書・写真 読取結果パネル（入力欄は3つだけ） -->
+          <div id="intake-receipt-panel" class="hidden pt-4 border-t border-slate-200 space-y-4">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <img id="intake-receipt-preview-img" alt="領収書プレビュー" class="w-full h-auto block max-h-56 object-contain mx-auto" />
             </div>
-            <div class="rounded-lg overflow-hidden border border-[var(--border)] bg-white">
-              <img id="receipt-preview-img" alt="選んだ領収書プレビュー" class="w-full max-h-56 object-contain bg-[#f8fafc] block mx-auto" />
-            </div>
-          </div>
+            <p id="intake-receipt-photo-note" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+              ※試作見本のため、選んだ写真は端末内でプレビュー表示だけ行います。下の3項目を確認して追加してください。
+            </p>
 
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold text-[var(--muted-foreground)]">サンプル領収書で試す（1タップ）：</div>
-            <div class="grid grid-cols-1 gap-1.5">
-              <button id="btn-ocr-smile" type="button"
-                class="tap-btn text-left px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-                🎁 FPスマイル用（お茶菓子・雑費）¥1,620
-              </button>
-              <button id="btn-ocr-shinkansen" type="button"
-                class="tap-btn text-left px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-                🚄 出張旅費（新幹線）¥6,680
-              </button>
-              <button id="btn-ocr-hotel" type="button"
-                class="tap-btn text-left px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-                🏨 出張宿泊（ホテル領収書）¥9,800
-              </button>
-              <button id="btn-ocr-taxi" type="button"
-                class="tap-btn text-left px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-                🚕 現地移動（タクシー領収書）¥1,450
-              </button>
-            </div>
-          </div>
-
-          <form id="receipt-verify-form" class="pt-3 border-t border-[var(--card-border)] space-y-3.5">
-            <div class="text-sm font-bold text-[var(--foreground)]">念のため内容だけチェック（3秒）</div>
-
-            <div>
-              <label for="ocr-date" class="block text-xs font-bold text-[var(--muted-foreground)] mb-1">日付</label>
-              <input id="ocr-date" type="date" value="2026-12-20" required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold text-[var(--foreground)]" />
-            </div>
-
-            <div>
-              <label for="ocr-category" class="block text-xs font-bold text-[var(--muted-foreground)] mb-1">費目</label>
-              <select id="ocr-category"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold text-[var(--foreground)]">
-                <option value="他店舗応援・電車">他店舗応援・電車</option>
-                <option value="出張旅費（新幹線・特急）">出張旅費（新幹線・特急）</option>
-                <option value="出張の宿泊">出張の宿泊</option>
-                <option value="雑費（FPスマイル用等）" selected>雑費（FPスマイル用等）</option>
-                <option value="その他業務経費">その他業務経費</option>
-              </select>
-            </div>
-
-            <div class="space-y-2">
-              <label for="ocr-payee" class="block text-xs font-bold text-[var(--muted-foreground)]">支払先と金額</label>
-              <input id="ocr-payee" type="text" maxlength="80" value="サンプル製菓 梅田売店" required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
-              <div class="relative">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-[var(--muted-foreground)]">¥</span>
-                <input id="ocr-amount" type="number" min="0" step="1" value="1620" required
-                  class="w-full pl-8 pr-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-lg font-bold text-[var(--foreground)] tabular-nums" />
+            <form id="intake-receipt-form" class="space-y-3.5">
+              <div>
+                <label for="intake-date" class="block text-xs font-bold text-slate-600 mb-1">日付</label>
+                <input id="intake-date" type="date" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#0f2744]" />
               </div>
-            </div>
 
-            <!-- 経理用詳細は折りたたんで視界から隠す -->
-            <details class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] px-3 py-2">
-              <summary class="text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer flex items-center justify-between">
-                <span>経理用の詳細（自動読取済・変更不要）</span>
-                <span>▾</span>
-              </summary>
-              <div class="pt-3 pb-1 space-y-2.5">
-                <div>
-                  <label for="ocr-tax" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">税率</label>
-                  <select id="ocr-tax"
-                    class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]">
-                    <option value="10%">10%</option>
-                    <option value="軽減8%" selected>軽減8%</option>
-                    <option value="対象外">対象外</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="ocr-invoice" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">適格登録番号</label>
-                  <input id="ocr-invoice" type="text" maxlength="20" value="T6120001055555"
-                    class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--foreground)]" />
-                </div>
-                <div>
-                  <label for="ocr-note" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">備考</label>
-                  <input id="ocr-note" type="text" maxlength="80" value="FPスマイル用 お茶菓子"
-                    class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]" />
-                </div>
+              <div>
+                <label for="intake-payee" class="block text-xs font-bold text-slate-600 mb-1">内容</label>
+                <input id="intake-payee" type="text" maxlength="80" required placeholder="例：新幹線（新大阪⇔名古屋）"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0f2744]" />
               </div>
-            </details>
 
-            <button id="btn-add-ocr-row" type="submit"
-              class="tap-btn w-full py-4 px-4 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-base font-bold hover:opacity-90 transition cursor-pointer">
-              ＋ この金額で追加する
-            </button>
-          </form>
-        </div>
+              <div>
+                <label for="intake-amount" class="block text-xs font-bold text-slate-600 mb-1">金額（円）</label>
+                <input id="intake-amount" type="number" min="0" step="1" required placeholder="0"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-lg font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0f2744]" />
+              </div>
+
+              <button id="btn-add-receipt" type="submit"
+                class="tap-btn w-full rounded-2xl bg-[#0f2744] hover:bg-[#1a3a63] text-white px-4 py-4 text-sm font-bold transition cursor-pointer mt-2">
+                ＋ この内容で追加する
+              </button>
+            </form>
+          </div>
+
+        </section>
 
       </main>
     </div>
 
-    <footer class="text-center text-xs text-[var(--muted-foreground)] py-1 leading-relaxed">
-      ※すべての氏名・駅運賃・領収書・登録番号・指定Excel様式は説明用の架空ダミーデータです。<br />
-      ※選択した画像や入力内容は端末内のみで処理され、外部サーバーへは一切送信されません。
-    </footer>
+    <p class="text-[11px] text-slate-400 text-center mt-3">
+      ※架空のダミーデータによる試作デモです（端末内のみ）
+    </p>
   </div>
 
   <!-- ================================================================ -->
-  <!-- モーダル1: 会社指定エクセル書式プレビュー -->
+  <!-- モーダル1：⚙️ 見本設定 -->
   <!-- ================================================================ -->
-  <div id="excel-preview-modal-root" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-2.5 sm:p-4">
-    <div role="dialog" aria-modal="true" aria-labelledby="excel-preview-modal-title"
-      class="w-full max-w-4xl bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl max-h-[92vh] flex flex-col">
-      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-        <div class="min-w-0">
-          <h2 id="excel-preview-modal-title" class="text-base font-bold text-[var(--foreground)]">
-            📊 会社指定エクセル書式プレビュー（ダミー様式）
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            ※裏側で「交通費枠」と「旅費・雑費枠」に自動仕分けし、税率別集計と数式無害化（= + - @ 先頭対策）済みで出力します。
-          </p>
-        </div>
-        <button id="btn-close-excel-preview-modal" type="button" aria-label="閉じる"
-          class="tap-btn px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] cursor-pointer shrink-0">
+  <div id="settings-modal-root" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3">
+    <div role="dialog" aria-modal="true" aria-labelledby="settings-modal-title"
+      class="w-full max-w-[390px] bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <h2 id="settings-modal-title" class="text-base font-bold text-slate-900">⚙️ 見本設定</h2>
+        <button id="btn-close-settings" type="button" aria-label="閉じる"
+          class="tap-btn w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold flex items-center justify-center cursor-pointer">
           ✕
         </button>
       </div>
 
-      <!-- シート本体（横スクロール対応） -->
-      <div id="excel-preview-sheet-body" class="flex-1 overflow-auto rounded-xl border border-[#94a3b8] bg-white p-3 sm:p-4"></div>
+      <!-- ① スタッフ・定期切替 -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-600">見本スタッフ・定期あり／なし</div>
+        <div id="settings-profile-list" class="space-y-1.5"></div>
+      </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
-        <button id="btn-modal-copy-tsv" type="button"
-          class="tap-btn px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-          📋 Excel貼付用コピー（TSV）
+      <!-- ② 文字サイズ -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-600">文字サイズ</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-font-normal" type="button"
+            class="tap-btn py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition">
+            標準
+          </button>
+          <button id="btn-font-large" type="button"
+            class="tap-btn py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition">
+            大
+          </button>
+        </div>
+      </div>
+
+      <!-- ③ 初期状態にもどす -->
+      <div class="pt-1 border-t border-slate-100">
+        <button id="btn-reset-demo" type="button"
+          class="tap-btn w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
+          ↺ 初期状態にもどす
         </button>
-        <button id="btn-modal-export-csv" type="button"
-          class="tap-btn px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">
-          📄 CSV保存
-        </button>
-        <button id="btn-modal-export-excel" type="button"
-          class="tap-btn px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 cursor-pointer">
-          📥 Excel（.xls）で保存
-        </button>
+      </div>
+
+      <!-- ④ 裏側の仕組み（やさしい説明） -->
+      <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+        <div class="font-bold text-slate-800">💡 裏側の仕組み</div>
+        <p>
+          交通系ICの履歴や領収書から日付・内容・金額を自動で読み取り、私用コンビニは自動でチェックを外し、定期区間は自動で引き算して会社指定のエクセルにまとめます。
+        </p>
+        <p class="text-slate-500">
+          ※画面はすべて<strong>架空ダミーデータ</strong>です。<strong>本番は本人1人分のみ</strong>表示され、他のスタッフの内容は見えません。
+        </p>
       </div>
     </div>
   </div>
 
   <!-- ================================================================ -->
-  <!-- モーダル2: 裏側の仕組み（大道さん・総務説明用） -->
+  <!-- モーダル2：会社指定エクセル書式プレビュー -->
   <!-- ================================================================ -->
-  <div id="notes-modal-root" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4">
-    <div role="dialog" aria-modal="true" aria-labelledby="notes-modal-title"
-      class="w-full max-w-lg bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-        <h2 id="notes-modal-title" class="text-base font-bold text-[var(--foreground)]">
-          💡 裏側の仕組み（大道さん・総務説明用）
+  <div id="excel-preview-modal-root" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3">
+    <div role="dialog" aria-modal="true" aria-labelledby="excel-preview-modal-title"
+      class="w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-5 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <h2 id="excel-preview-modal-title" class="text-base font-bold text-slate-900">
+          会社指定 経費精算書プレビュー
         </h2>
-        <button id="btn-close-notes-modal" type="button" aria-label="閉じる"
-          class="tap-btn px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] cursor-pointer">
+        <button id="btn-close-excel-preview" type="button" aria-label="閉じる"
+          class="tap-btn w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold flex items-center justify-center cursor-pointer shrink-0">
           ✕
         </button>
       </div>
-      <ul class="space-y-3 text-sm text-[var(--foreground)] leading-relaxed list-disc pl-5">
-        <li>
-          <strong>ICスクショ＆領収書の自動読取（OCR／AI）：</strong>
-          スマホで撮った領収書や交通系ICの利用画面スクショを選ぶだけで、日付・区間／支払先・金額・税率・適格番号を自動抽出。コンビニ決済やチャージ等の私用候補は初期OFFで取り込み漏れ・誤精算を防ぎます。
-        </li>
-        <li>
-          <strong>定期区間の自動引き算：</strong>
-          申請者ごとの定期区間（例：天王寺⇄梅田）を裏側のマスタに保持し、定期区間内は <strong>¥0</strong>、境界駅を超える応援移動は差額だけを自動計算します。定期なしスタッフは全区間実費で計算します。
-        </li>
-        <li>
-          <strong>数式インジェクション対策（セキュリティ）：</strong>
-          Excel（.xls）・CSV・TSVへ書き出す際、先頭が <code>=</code> <code>+</code> <code>-</code> <code>@</code> で始まる文字列には自動で先頭にアポストロフィ（<code>'</code>）を付与し、表計算ソフト上での意図しない数式実行を防ぎます。
-        </li>
-        <li>
-          <strong>会社指定Excelフォーマットへ自動流し込み：</strong>
-          現場は「選ぶ・撮る・3秒チェック」だけ。裏側で「【1】交通費・応援移動」「【2】旅費・雑費（FPスマイル等）」「税率別集計（10%／軽減8%／非課税・特例）」に分けて会社指定様式へ整えます。
-        </li>
-        <li>
-          <strong>試作デモの安全設計：</strong>
-          すべてのデータ・画像プレビューは架空ダミーかつブラウザ端末内のみで完結しており、外部への送信・保存は一切行いません。
-        </li>
-      </ul>
-      <div class="rounded-xl border soft-warning p-3 text-xs text-[var(--foreground)] leading-relaxed">
-        <strong>📌 次にいただくと本番様式へ即合わせできる1点：</strong><br />
-        <strong>「会社指定の経費精算書Excelの空フォーマット（1シート見本）」</strong><br />
-        ※列順・ヘッダー・シート構成・税率欄が分かれば、今お使いのExcelそのものと同じ見た目・セル位置で出力できるよう仕上げます。
+
+      <div id="excel-preview-sheet-body" class="flex-1 overflow-auto rounded-xl border border-slate-200 bg-white p-2 sm:p-3"></div>
+
+      <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <p class="text-[11px] text-slate-500">
+          ※ダウンロードするファイルには税区分・小計も自動で整えて入ります。
+        </p>
+        <button id="btn-download-excel" type="button"
+          class="tap-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0f2744] hover:bg-[#1a3a63] text-white text-sm font-bold transition cursor-pointer whitespace-nowrap">
+          📥 エクセル（.xls）をダウンロード
+        </button>
       </div>
     </div>
   </div>
 
   <!-- トースト通知 -->
   <div id="toast-banner" role="status" aria-live="polite"
-    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold shadow-lg text-center">
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-full bg-[#0f2744] text-white text-xs font-bold shadow-lg text-center">
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'fp_expense_demo_v1';
+      var STORAGE_KEY = 'fp_expense_demo_v2';
 
       // ================================================================
-      // 共通ヘルパー（XSS・数式インジェクション対策・表示整形）
+      // 共通ヘルパー（XSS防止・数式インジェクション対策・安全保存）
       // ================================================================
       function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -601,7 +339,7 @@
           .replace(/'/g, '&#39;');
       }
 
-      // スプレッドシート数式インジェクション対策
+      // Excel出力時の数式インジェクション対策
       function sanitizeCell(value) {
         var s = String(value == null ? '' : value);
         return /^[=+\-@]/.test(s) ? "'" + s : s;
@@ -613,8 +351,8 @@
 
       function shortDate(iso) {
         if (!iso) return '';
-        var parts = iso.split('-');
-        if (parts.length !== 3) return iso;
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return String(iso);
         return parseInt(parts[1], 10) + '/' + parseInt(parts[2], 10);
       }
 
@@ -626,39 +364,10 @@
         var el = document.getElementById('toast-banner');
         el.textContent = msg;
         el.classList.remove('hidden');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(function () {
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
           el.classList.add('hidden');
-        }, 3000);
-      }
-
-      function copyTextSafe(text, okMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast(okMsg);
-          }).catch(function () {
-            fallbackCopy(text, okMsg);
-          });
-        } else {
-          fallbackCopy(text, okMsg);
-        }
-      }
-
-      function fallbackCopy(text, okMsg) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(okMsg);
-        } catch (err) {
-          showToast('コピーできませんでした。プレビューから選択してください');
-        }
-        document.body.removeChild(ta);
+        }, 2800);
       }
 
       function triggerDownload(filename, content, mimeType) {
@@ -674,10 +383,9 @@
           setTimeout(function () {
             URL.revokeObjectURL(url);
           }, 1500);
-          showToast('保存しました：' + filename);
+          showToast('ダウンロードしました：' + filename);
         } catch (err) {
-          openExcelPreviewModal();
-          showToast('プレビュー画面を表示しました');
+          showToast('この環境では保存できませんでした');
         }
       }
 
@@ -686,8 +394,7 @@
           var raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return null;
           var parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return null;
-          return parsed;
+          return (parsed && typeof parsed === 'object') ? parsed : null;
         } catch (err) {
           return null;
         }
@@ -696,307 +403,194 @@
       function saveStateSafe() {
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            expenseProfileIdx: state.expenseProfileIdx,
+            profileIdx: state.profileIdx,
+            fontLarge: state.fontLarge,
             expenses: state.expenses,
-            nextExpSeq: state.nextExpSeq
+            nextSeq: state.nextSeq
           }));
         } catch (err) {
-          // file:// やプライベートモード制限時はメモリ上のみで動作
+          // file:/// やプライベートブラウズ環境ではメモリ上のみで動作
+        }
+      }
+
+      function clearObjectUrl(url) {
+        if (!url) return;
+        try {
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          // ignore
         }
       }
 
       // ================================================================
-      // 申請者プロファイル・応援マスタ・ダミー初期データ
+      // 見本プロファイル・初期ダミーデータ・SVG見本画像
       // ================================================================
-      var EXPENSE_PROFILES = [
-        { id: 'takahashi', name: '高橋 健一', branch: '梅田ホテル', passShort: '天王寺⇄梅田', hasPass: true, switcherLabel: '高橋 健一（梅田ホテル／定期：天王寺⇄梅田）' },
-        { id: 'ito', name: '伊藤 彩', branch: '京都ホテル', passShort: '桂⇄京都河原町', hasPass: true, switcherLabel: '伊藤 彩（京都ホテル／定期：桂⇄京都河原町）' },
-        { id: 'nopass', name: '定期なしスタッフ', branch: '梅田ホテル', passShort: '定期なし', hasPass: false, switcherLabel: '定期なしスタッフ（梅田ホテル／定期なし）' }
-      ];
-
-      var HOTEL_OPTIONS = [
-        { key: 'kyoto', label: '京都のホテル' },
-        { key: 'kobe', label: '神戸三宮のホテル' },
-        { key: 'nara', label: '奈良のホテル' },
-        { key: 'shinsaibashi', label: '心斎橋のホテル' }
-      ];
-
-      var SUPPORT_MATRIX = {
-        takahashi: {
-          kyoto: { name: '京都ホテル応援', gross: 410, deduct: 0, net: 410, note: '定期境界駅（梅田）から差額計算' },
-          kobe: { name: '神戸三宮ホテル応援', gross: 330, deduct: 0, net: 330, note: '定期境界駅（梅田）から差額計算' },
-          nara: { name: '奈良ホテル応援', gross: 820, deduct: 240, net: 580, note: '天王寺⇄なんば分（¥240）を自動控除' },
-          shinsaibashi: { name: '心斎橋ホテル応援', gross: 240, deduct: 240, net: 0, note: '定期区間内のため ¥0' }
+      var PROFILES = [
+        {
+          id: 'takahashi',
+          name: '高橋 健一',
+          branch: '梅田ホテル',
+          passShort: '天王寺⇄梅田',
+          hasPass: true,
+          label: '高橋 健一（梅田／定期：天王寺⇄梅田）'
         },
-        ito: {
-          kyoto: { name: '京都ホテル応援', gross: 230, deduct: 230, net: 0, note: '定期区間内のため ¥0' },
-          kobe: { name: '神戸三宮ホテル応援', gross: 640, deduct: 0, net: 640, note: '桂から実費で計算' },
-          nara: { name: '奈良ホテル応援', gross: 760, deduct: 0, net: 760, note: '京都河原町から乗越計算' },
-          shinsaibashi: { name: '心斎橋ホテル応援', gross: 650, deduct: 0, net: 650, note: '桂から実費で計算' }
+        {
+          id: 'ito',
+          name: '伊藤 彩',
+          branch: '京都ホテル',
+          passShort: '桂⇄京都河原町',
+          hasPass: true,
+          label: '伊藤 彩（京都／定期：桂⇄京都河原町）'
         },
-        nopass: {
-          kyoto: { name: '京都ホテル応援', gross: 410, deduct: 0, net: 410, note: '定期なし実費' },
-          kobe: { name: '神戸三宮ホテル応援', gross: 330, deduct: 0, net: 330, note: '定期なし実費' },
-          nara: { name: '奈良ホテル応援', gross: 820, deduct: 0, net: 820, note: '定期なし実費' },
-          shinsaibashi: { name: '心斎橋ホテル応援', gross: 240, deduct: 0, net: 240, note: '定期なし実費' }
+        {
+          id: 'nopass',
+          name: '定期なしスタッフ',
+          branch: '梅田ホテル',
+          passShort: '定期なし',
+          hasPass: false,
+          label: '定期なしスタッフ（梅田／定期なし）'
         }
-      };
+      ];
 
-      // インラインSVG Data URI：IC履歴スクショ①
-      function buildIcSvgSample1() {
+      function buildIcSvg() {
         var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250">' +
-          '<rect width="360" height="250" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>' +
-          '<rect x="0" y="0" width="360" height="44" rx="16" fill="#0f2744"/>' +
-          '<rect x="0" y="24" width="360" height="20" fill="#0f2744"/>' +
-          '<text x="16" y="28" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">モバイルIC 利用履歴（架空サンプル①）</text>' +
-          '<text x="344" y="28" text-anchor="end" font-family="sans-serif" font-size="11" fill="#cbd5e1">残高 ¥3,420</text>' +
-          '<text x="16" y="64" font-family="sans-serif" font-size="11" font-weight="700" fill="#475569">日付　　種別／利用区間</text>' +
-          '<text x="344" y="64" text-anchor="end" font-family="sans-serif" font-size="11" font-weight="700" fill="#475569">金額（円）</text>' +
-          '<line x1="14" y1="72" x2="346" y2="72" stroke="#cbd5e1" stroke-width="1"/>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 284">' +
+          '<rect width="360" height="284" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<rect x="0" y="0" width="360" height="42" rx="14" fill="#0f2744"/>' +
+          '<rect x="0" y="22" width="360" height="20" fill="#0f2744"/>' +
+          '<text x="16" y="27" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">モバイルIC 利用履歴（見本）</text>' +
+          '<text x="344" y="27" text-anchor="end" font-family="sans-serif" font-size="11" fill="#cbd5e1">残高 ¥2,154</text>' +
           // 行1
-          '<rect x="14" y="80" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="92" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="106" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="99" font-family="sans-serif" font-size="11" fill="#64748b">12/16  09:12</text>' +
-          '<text x="70" y="116" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 梅田 → 出 京都河原町</text>' +
-          '<text x="336" y="108" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-410</text>' +
+          '<rect x="14" y="56" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
+          '<rect x="22" y="68" width="38" height="20" rx="4" fill="#dbeafe"/>' +
+          '<text x="41" y="82" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
+          '<text x="70" y="75" font-family="sans-serif" font-size="11" fill="#64748b">12/19  08:40</text>' +
+          '<text x="70" y="92" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">梅田 → なんば</text>' +
+          '<text x="334" y="84" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-240</text>' +
           // 行2
-          '<rect x="14" y="134" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="146" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="160" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="153" font-family="sans-serif" font-size="11" fill="#64748b">12/16  14:35</text>' +
-          '<text x="70" y="170" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 京都河原町 → 出 三宮</text>' +
-          '<text x="336" y="162" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-640</text>' +
-          // 行3
-          '<rect x="14" y="188" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="200" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="214" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="207" font-family="sans-serif" font-size="11" fill="#64748b">12/16  18:48</text>' +
-          '<text x="70" y="224" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 三宮 → 出 梅田</text>' +
-          '<text x="336" y="216" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-330</text>' +
-          '</svg>';
-        return svgToDataUri(svg);
-      }
-
-      // インラインSVG Data URI：IC履歴スクショ②（私用コンビニ1件混在）
-      function buildIcSvgSample2() {
-        var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 304">' +
-          '<rect width="360" height="304" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>' +
-          '<rect x="0" y="0" width="360" height="44" rx="16" fill="#0f2744"/>' +
-          '<rect x="0" y="24" width="360" height="20" fill="#0f2744"/>' +
-          '<text x="16" y="28" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">モバイルIC 利用履歴（架空サンプル②）</text>' +
-          '<text x="344" y="28" text-anchor="end" font-family="sans-serif" font-size="11" fill="#cbd5e1">残高 ¥2,154</text>' +
-          '<text x="16" y="64" font-family="sans-serif" font-size="11" font-weight="700" fill="#475569">日付　　種別／利用区間</text>' +
-          '<text x="344" y="64" text-anchor="end" font-family="sans-serif" font-size="11" font-weight="700" fill="#475569">金額（円）</text>' +
-          '<line x1="14" y1="72" x2="346" y2="72" stroke="#cbd5e1" stroke-width="1"/>' +
-          // 行1
-          '<rect x="14" y="80" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="92" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="106" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="99" font-family="sans-serif" font-size="11" fill="#64748b">12/19  08:40</text>' +
-          '<text x="70" y="116" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 梅田 → 出 なんば</text>' +
-          '<text x="336" y="108" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-240</text>' +
-          // 行2
-          '<rect x="14" y="134" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="146" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="160" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="153" font-family="sans-serif" font-size="11" fill="#64748b">12/19  09:05</text>' +
-          '<text x="70" y="170" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 なんば → 出 近鉄奈良</text>' +
-          '<text x="336" y="162" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-680</text>' +
+          '<rect x="14" y="110" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
+          '<rect x="22" y="122" width="38" height="20" rx="4" fill="#dbeafe"/>' +
+          '<text x="41" y="136" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
+          '<text x="70" y="129" font-family="sans-serif" font-size="11" fill="#64748b">12/19  09:05</text>' +
+          '<text x="70" y="146" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">なんば → 近鉄奈良</text>' +
+          '<text x="334" y="138" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-680</text>' +
           // 行3（私用コンビニ）
-          '<rect x="14" y="188" width="332" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>' +
-          '<rect x="22" y="200" width="38" height="20" rx="4" fill="#fef3c7"/>' +
-          '<text x="41" y="214" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#b45309">物販</text>' +
-          '<text x="70" y="207" font-family="sans-serif" font-size="11" fill="#92400e">12/19  12:30</text>' +
-          '<text x="70" y="224" font-family="sans-serif" font-size="13" font-weight="700" fill="#78350f">物販（架空コンビニ 奈良店）</text>' +
-          '<text x="336" y="216" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#b45309">-486</text>' +
+          '<rect x="14" y="164" width="332" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>' +
+          '<rect x="22" y="176" width="38" height="20" rx="4" fill="#fef3c7"/>' +
+          '<text x="41" y="190" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#b45309">物販</text>' +
+          '<text x="70" y="183" font-family="sans-serif" font-size="11" fill="#92400e">12/19  12:30</text>' +
+          '<text x="70" y="200" font-family="sans-serif" font-size="13" font-weight="700" fill="#78350f">コンビニ（奈良店）</text>' +
+          '<text x="334" y="192" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#b45309">-486</text>' +
           // 行4
-          '<rect x="14" y="242" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
-          '<rect x="22" y="254" width="38" height="20" rx="4" fill="#dbeafe"/>' +
-          '<text x="41" y="268" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="261" font-family="sans-serif" font-size="11" fill="#64748b">12/19  17:55</text>' +
-          '<text x="70" y="278" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">入 近鉄奈良 → 出 梅田</text>' +
-          '<text x="336" y="270" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-920</text>' +
+          '<rect x="14" y="218" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
+          '<rect x="22" y="230" width="38" height="20" rx="4" fill="#dbeafe"/>' +
+          '<text x="41" y="244" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
+          '<text x="70" y="237" font-family="sans-serif" font-size="11" fill="#64748b">12/19  17:55</text>' +
+          '<text x="70" y="254" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">近鉄奈良 → 梅田</text>' +
+          '<text x="334" y="246" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-920</text>' +
           '</svg>';
         return svgToDataUri(svg);
       }
 
-      // インラインSVG Data URI：領収書サンプル生成
       function buildReceiptSvg(opts) {
         var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190">' +
-          '<rect width="320" height="190" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,3"/>' +
-          '<rect x="0" y="0" width="320" height="36" rx="10" fill="' + opts.headerBg + '"/>' +
-          '<rect x="0" y="20" width="320" height="16" fill="' + opts.headerBg + '"/>' +
-          '<text x="160" y="24" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">' + escapeHtml(opts.title) + '（架空見本）</text>' +
-          '<text x="20" y="60" font-family="sans-serif" font-size="11" fill="#475569">発行日：' + escapeHtml(opts.date) + '</text>' +
-          '<text x="20" y="80" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">' + escapeHtml(opts.payee) + '</text>' +
-          '<line x1="20" y1="92" x2="300" y2="92" stroke="#cbd5e1" stroke-width="1"/>' +
-          '<text x="20" y="122" font-family="sans-serif" font-size="12" font-weight="700" fill="#475569">合計金額（税込）</text>' +
-          '<text x="300" y="126" text-anchor="end" font-family="monospace" font-size="24" font-weight="700" fill="#0f2744">¥' + Number(opts.amount).toLocaleString('ja-JP') + '-</text>' +
-          '<line x1="20" y1="140" x2="300" y2="140" stroke="#e2e8f0" stroke-width="1"/>' +
-          '<text x="20" y="159" font-family="sans-serif" font-size="11" fill="#475569">税率区分：' + escapeHtml(opts.tax) + ' ／ 但し：' + escapeHtml(opts.note) + '</text>' +
-          '<text x="20" y="177" font-family="monospace" font-size="11" fill="#64748b">登録番号：' + escapeHtml(opts.invoice) + '</text>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">' +
+          '<rect width="320" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,3"/>' +
+          '<rect x="0" y="0" width="320" height="36" rx="10" fill="' + escapeHtml(opts.headerBg) + '"/>' +
+          '<rect x="0" y="20" width="320" height="16" fill="' + escapeHtml(opts.headerBg) + '"/>' +
+          '<text x="160" y="23" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">' + escapeHtml(opts.title) + '</text>' +
+          '<text x="20" y="59" font-family="sans-serif" font-size="11" fill="#64748b">発行日：' + escapeHtml(opts.date) + '</text>' +
+          '<text x="20" y="81" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">' + escapeHtml(opts.payee) + '</text>' +
+          '<line x1="20" y1="95" x2="300" y2="95" stroke="#cbd5e1" stroke-width="1"/>' +
+          '<text x="20" y="129" font-family="sans-serif" font-size="12" font-weight="700" fill="#475569">金額</text>' +
+          '<text x="300" y="133" text-anchor="end" font-family="monospace" font-size="25" font-weight="700" fill="#0f2744">¥' + Number(opts.amount).toLocaleString('ja-JP') + '-</text>' +
+          '<text x="20" y="160" font-family="sans-serif" font-size="11" fill="#64748b">但し：' + escapeHtml(opts.note) + '</text>' +
           '</svg>';
         return svgToDataUri(svg);
       }
 
-      // IC履歴サンプル定義（各プロファイルごとの定期差額ルール付き）
-      var IC_SAMPLES = {
-        sample1: {
-          title: 'IC履歴スクショ①（他店舗応援：梅田→京都河原町・三宮 3件）',
-          fileName: 'ic_history_sample_01.png（サンプル）',
-          getSvg: buildIcSvgSample1,
-          rows: [
-            {
-              rowId: 'IC1-1',
-              date: '2026-12-16',
-              route: '梅田 → 京都河原町',
-              gross: 410,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 0, net: 410, kind: 'boundary', label: '定期境界駅から差額計算 ¥410（梅田起点）' },
-                ito: { deduct: 230, net: 180, kind: 'boundary', label: '定期境界駅から差額計算 ¥180（桂⇄京都河原町 ¥230控除）' },
-                nopass: { deduct: 0, net: 410, kind: 'full', label: '定期なし実費 ¥410' }
-              }
-            },
-            {
-              rowId: 'IC1-2',
-              date: '2026-12-16',
-              route: '京都河原町 → 三宮',
-              gross: 640,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 0, net: 640, kind: 'full', label: '定期区間外・実費 ¥640' },
-                ito: { deduct: 230, net: 410, kind: 'boundary', label: '定期境界駅から差額計算 ¥410（桂⇄京都河原町 ¥230控除）' },
-                nopass: { deduct: 0, net: 640, kind: 'full', label: '定期なし実費 ¥640' }
-              }
-            },
-            {
-              rowId: 'IC1-3',
-              date: '2026-12-16',
-              route: '三宮 → 梅田',
-              gross: 330,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 0, net: 330, kind: 'boundary', label: '定期境界駅から差額計算 ¥330（梅田着）' },
-                ito: { deduct: 0, net: 330, kind: 'full', label: '定期区間外・実費 ¥330' },
-                nopass: { deduct: 0, net: 330, kind: 'full', label: '定期なし実費 ¥330' }
-              }
-            }
-          ]
+      var IC_SAMPLE_ROWS = [
+        {
+          rowId: 'IC-1',
+          date: '2026-12-19',
+          route: '梅田 → なんば',
+          gross: 240,
+          isPrivate: false,
+          defaultChecked: true,
+          reconcile: {
+            takahashi: { deduct: 240, net: 0, badge: '定期内 ¥0', badgeKind: 'pass', excelNote: '定期区間内のため ¥0' },
+            ito: { deduct: 0, net: 240, badge: '定期外 ¥240', badgeKind: 'full', excelNote: '定期区間外・実費' },
+            nopass: { deduct: 0, net: 240, badge: '実費 ¥240', badgeKind: 'full', excelNote: '定期なし実費' }
+          }
         },
-        sample2: {
-          title: 'IC履歴スクショ②（奈良ホテル応援往復＋私用コンビニ1件混在）',
-          fileName: 'ic_history_sample_02.png（サンプル）',
-          getSvg: buildIcSvgSample2,
-          rows: [
-            {
-              rowId: 'IC2-1',
-              date: '2026-12-19',
-              route: '梅田 → なんば',
-              gross: 240,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 240, net: 0, kind: 'pass', label: '定期区間内のため ¥0（天王寺⇄梅田ルート内）' },
-                ito: { deduct: 0, net: 240, kind: 'full', label: '定期区間外・実費 ¥240' },
-                nopass: { deduct: 0, net: 240, kind: 'full', label: '定期なし実費 ¥240' }
-              }
-            },
-            {
-              rowId: 'IC2-2',
-              date: '2026-12-19',
-              route: 'なんば → 近鉄奈良',
-              gross: 680,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 0, net: 680, kind: 'boundary', label: '定期境界駅から差額計算 ¥680（なんば起点）' },
-                ito: { deduct: 0, net: 680, kind: 'full', label: '定期区間外・実費 ¥680' },
-                nopass: { deduct: 0, net: 680, kind: 'full', label: '定期なし実費 ¥680' }
-              }
-            },
-            {
-              rowId: 'IC2-3',
-              date: '2026-12-19',
-              route: '物販（架空コンビニ 奈良店）',
-              gross: 486,
-              isPrivate: true,
-              defaultChecked: false,
-              reconcile: {
-                takahashi: { deduct: 0, net: 486, kind: 'private', label: '交通以外の物販決済のため自動OFF（業務利用時のみON）' },
-                ito: { deduct: 0, net: 486, kind: 'private', label: '交通以外の物販決済のため自動OFF（業務利用時のみON）' },
-                nopass: { deduct: 0, net: 486, kind: 'private', label: '交通以外の物販決済のため自動OFF（業務利用時のみON）' }
-              }
-            },
-            {
-              rowId: 'IC2-4',
-              date: '2026-12-19',
-              route: '近鉄奈良 → 梅田',
-              gross: 920,
-              isPrivate: false,
-              defaultChecked: true,
-              reconcile: {
-                takahashi: { deduct: 240, net: 680, kind: 'boundary', label: '定期境界駅から差額計算 ¥680（なんば⇄梅田 ¥240控除）' },
-                ito: { deduct: 0, net: 920, kind: 'full', label: '定期区間外・実費 ¥920' },
-                nopass: { deduct: 0, net: 920, kind: 'full', label: '定期なし実費 ¥920' }
-              }
-            }
-          ]
+        {
+          rowId: 'IC-2',
+          date: '2026-12-19',
+          route: 'なんば → 近鉄奈良',
+          gross: 680,
+          isPrivate: false,
+          defaultChecked: true,
+          reconcile: {
+            takahashi: { deduct: 0, net: 680, badge: '定期外差額 ¥680', badgeKind: 'boundary', excelNote: '定期境界駅（なんば）から差額計算' },
+            ito: { deduct: 0, net: 680, badge: '定期外 ¥680', badgeKind: 'full', excelNote: '定期区間外・実費' },
+            nopass: { deduct: 0, net: 680, badge: '実費 ¥680', badgeKind: 'full', excelNote: '定期なし実費' }
+          }
+        },
+        {
+          rowId: 'IC-3',
+          date: '2026-12-19',
+          route: 'コンビニ（奈良店）',
+          gross: 486,
+          isPrivate: true,
+          defaultChecked: false,
+          reconcile: {
+            takahashi: { deduct: 0, net: 486, badge: '私用は自動OFF', badgeKind: 'private', excelNote: '物販決済（手動で業務利用ON）' },
+            ito: { deduct: 0, net: 486, badge: '私用は自動OFF', badgeKind: 'private', excelNote: '物販決済（手動で業務利用ON）' },
+            nopass: { deduct: 0, net: 486, badge: '私用は自動OFF', badgeKind: 'private', excelNote: '物販決済（手動で業務利用ON）' }
+          }
+        },
+        {
+          rowId: 'IC-4',
+          date: '2026-12-19',
+          route: '近鉄奈良 → 梅田',
+          gross: 920,
+          isPrivate: false,
+          defaultChecked: true,
+          reconcile: {
+            takahashi: { deduct: 240, net: 680, badge: '定期外差額 ¥680', badgeKind: 'boundary', excelNote: '元¥920−定期¥240（なんば⇄梅田）' },
+            ito: { deduct: 0, net: 920, badge: '定期外 ¥920', badgeKind: 'full', excelNote: '定期区間外・実費' },
+            nopass: { deduct: 0, net: 920, badge: '実費 ¥920', badgeKind: 'full', excelNote: '定期なし実費' }
+          }
         }
-      };
+      ];
 
-      // 領収書OCRサンプル4種
-      var OCR_SAMPLES = {
+      // 領収書サンプル（裏側で税率・登録番号を保持）
+      var RECEIPT_SAMPLES = {
         smile: {
-          title: '領収書（お茶菓子・雑費）',
+          title: 'FPスマイル 領収書（見本）',
           headerBg: '#b45309',
           date: '2026-12-20',
-          category: '雑費（FPスマイル用等）',
-          payee: 'サンプル製菓 梅田売店',
+          category: '雑費（FPスマイル用）',
+          type: 'travel_misc',
+          payee: 'サンプル製菓 梅田売店（FPスマイル用）',
           amount: 1620,
           tax: '軽減8%',
           invoice: 'T6120001055555',
-          note: 'FPスマイル用 お茶菓子'
+          note: 'FPスマイル用 お茶菓子',
+          shortNote: 'FPスマイル用'
         },
         shinkansen: {
-          title: 'JR新幹線 領収書',
+          title: 'JR新幹線 領収書（見本）',
           headerBg: '#0f2744',
           date: '2026-12-22',
-          category: '出張旅費（新幹線・特急）',
-          payee: 'JR東海（新大阪⇔名古屋）',
+          category: '出張旅費（新幹線）',
+          type: 'travel_misc',
+          payee: 'JR新幹線（新大阪⇔名古屋）',
           amount: 6680,
           tax: '10%',
           invoice: 'T9010001099999',
-          note: '名古屋拠点打合せ'
-        },
-        hotel: {
-          title: 'ホテル宿泊 領収書',
-          headerBg: '#1e3a5f',
-          date: '2026-12-18',
-          category: '出張の宿泊',
-          payee: 'ビジネスホテル架空名古屋',
-          amount: 9800,
-          tax: '10%',
-          invoice: 'T4180001088888',
-          note: '前泊応援出張'
-        },
-        taxi: {
-          title: 'タクシー 領収書',
-          headerBg: '#334155',
-          date: '2026-12-21',
-          category: 'その他業務経費',
-          payee: '架空交通タクシー 大阪営業所',
-          amount: 1450,
-          tax: '10%',
-          invoice: 'T3120001077777',
-          note: '現地移動（荷物運搬あり）'
+          note: '名古屋拠点打合せ',
+          shortNote: '出張旅費'
         }
       };
 
@@ -1011,18 +605,8 @@
             amount: 820,
             tax: '10%',
             invoice: '対象外(公共交通特例)',
-            note: '定期境界駅（梅田）から差額計算'
-          },
-          {
-            id: 'EXP-2',
-            type: 'travel_misc',
-            date: '2026-12-17',
-            category: '雑費（FPスマイル用等）',
-            payee: 'サンプル製菓 梅田売店',
-            amount: 1080,
-            tax: '軽減8%',
-            invoice: 'T6120001055555',
-            note: 'FPスマイル用 お茶菓子'
+            note: '定期境界駅（梅田）から差額計算',
+            shortNote: '定期差額'
           }
         ];
       }
@@ -1031,41 +615,27 @@
       // 状態管理
       // ================================================================
       var saved = loadStateSafe();
-      var initialProfileIdx = (saved && typeof saved.expenseProfileIdx === 'number' && saved.expenseProfileIdx >= 0 && saved.expenseProfileIdx < EXPENSE_PROFILES.length)
-        ? saved.expenseProfileIdx
-        : 0;
-      var initialExpenses = (saved && Array.isArray(saved.expenses))
-        ? saved.expenses
-        : createInitialExpenses();
-      var initialSeq = (saved && typeof saved.nextExpSeq === 'number' && saved.nextExpSeq > 2)
-        ? saved.nextExpSeq
-        : 3;
-
       var state = {
-        expenseView: 'menu', // 'menu' | 'ic' | 'support' | 'receipt'
-        expenseProfileIdx: initialProfileIdx,
-        expenses: initialExpenses,
-        nextExpSeq: initialSeq,
-        selectedHotelKey: 'kyoto',
-        selectedTripMode: 'round',
-        currentIcSampleKey: null,
-        icCheckedMap: {},
-        icPreviewUrl: null,
-        icIsRealUpload: false,
-        receiptPreviewUrl: null
+        view: 'menu', // 'menu' | 'intake'
+        intakeMode: 'none', // 'none' | 'ic' | 'receipt'
+        profileIdx: (saved && typeof saved.profileIdx === 'number' && saved.profileIdx >= 0 && saved.profileIdx < PROFILES.length)
+          ? saved.profileIdx
+          : 0,
+        fontLarge: Boolean(saved && saved.fontLarge),
+        expenses: (saved && Array.isArray(saved.expenses)) ? saved.expenses : createInitialExpenses(),
+        nextSeq: (saved && typeof saved.nextSeq === 'number' && saved.nextSeq > 1) ? saved.nextSeq : 2,
+        icChecked: {},
+        pendingReceiptMeta: null,
+        photoObjectUrl: null
       };
 
-      function getExpenseProfile() {
-        return EXPENSE_PROFILES[state.expenseProfileIdx];
+      function getProfile() {
+        return PROFILES[state.profileIdx];
       }
 
-      function inferExpenseType(category) {
-        return category === '他店舗応援・電車' ? 'transport' : 'travel_misc';
-      }
-
-      function normalizeRowType(row) {
+      function inferType(row) {
         if (row.type === 'transport' || row.type === 'travel_misc') return row.type;
-        return inferExpenseType(row.category);
+        return row.category === '他店舗応援・電車' ? 'transport' : 'travel_misc';
       }
 
       function computeTotals() {
@@ -1077,8 +647,7 @@
 
         state.expenses.forEach(function (r) {
           var amt = Number(r.amount || 0);
-          var t = normalizeRowType(r);
-          if (t === 'transport') transportTotal += amt;
+          if (inferType(r) === 'transport') transportTotal += amt;
           else travelMiscTotal += amt;
 
           var taxStr = String(r.tax || '');
@@ -1103,209 +672,160 @@
       }
 
       // ================================================================
-      // 画面切替・プロファイル表示更新
+      // 画面描画
       // ================================================================
-      function setExpenseView(view) {
-        state.expenseView = view;
-        document.getElementById('expense-view-menu').classList.toggle('hidden', view !== 'menu');
-        document.getElementById('expense-view-ic').classList.toggle('hidden', view !== 'ic');
-        document.getElementById('expense-view-support').classList.toggle('hidden', view !== 'support');
-        document.getElementById('expense-view-receipt').classList.toggle('hidden', view !== 'receipt');
+      function applyFontSize() {
+        document.documentElement.classList.toggle('font-large', state.fontLarge);
+        var normalBtn = document.getElementById('btn-font-normal');
+        var largeBtn = document.getElementById('btn-font-large');
+        var activeCls = 'tap-btn py-2.5 rounded-xl border-2 border-[#0f2744] bg-[#0f2744] text-white text-xs font-bold cursor-pointer transition';
+        var idleCls = 'tap-btn py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer transition';
+        normalBtn.className = state.fontLarge ? idleCls : activeCls;
+        largeBtn.className = state.fontLarge ? activeCls : idleCls;
       }
 
-      function renderProfileSwitcher() {
-        var bar = document.getElementById('profile-switcher-bar');
-        bar.innerHTML = EXPENSE_PROFILES.map(function (p, idx) {
-          var active = idx === state.expenseProfileIdx;
-          return (
-            '<button type="button" data-profile-idx="' + idx + '" ' +
-              'class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ' +
-              (active
-                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
-                : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]') +
-            '">' + escapeHtml(p.switcherLabel) + '</button>'
-          );
-        }).join('');
-
-        Array.prototype.forEach.call(bar.querySelectorAll('[data-profile-idx]'), function (btn) {
-          btn.addEventListener('click', function () {
-            selectProfile(parseInt(btn.getAttribute('data-profile-idx'), 10));
-          });
-        });
+      function setView(viewName) {
+        state.view = viewName;
+        document.getElementById('expense-view-menu').classList.toggle('hidden', viewName !== 'menu');
+        document.getElementById('expense-view-intake').classList.toggle('hidden', viewName !== 'intake');
       }
 
-      function selectProfile(idx) {
-        state.expenseProfileIdx = idx;
-        saveStateSafe();
-        renderAllProfilesAndViews();
-        showToast('申請者を切替えました：' + getExpenseProfile().name + '（' + getExpenseProfile().passShort + '）');
-      }
-
-      function cycleProfile() {
-        selectProfile((state.expenseProfileIdx + 1) % EXPENSE_PROFILES.length);
-      }
-
-      function renderAllProfilesAndViews() {
-        var prof = getExpenseProfile();
+      function renderHome() {
+        var prof = getProfile();
         document.getElementById('phone-user-label').textContent = prof.name;
-        document.getElementById('expense-pass-pill-text').textContent = prof.hasPass
-          ? '🎫 ' + prof.name + '（定期：' + prof.passShort + '）は自動で引き算'
-          : '🎫 ' + prof.name + '（定期なし：全区間実費で計算）';
-        document.getElementById('ic-pass-status-text').textContent = prof.hasPass
-          ? '🎫 定期設定：' + prof.passShort + '（自動引き算ON）'
-          : '🎫 定期設定：定期なし（全区間実費で計算）';
 
-        renderProfileSwitcher();
-        renderExpenseMenu();
-        renderSupportPicker();
-        if (state.currentIcSampleKey) renderIcExtractedList();
-        if (!document.getElementById('excel-preview-modal-root').classList.contains('hidden')) {
-          renderExcelPreviewModalContent();
-        }
-      }
-
-      // ================================================================
-      // メニュー画面：精算リスト描画
-      // ================================================================
-      function renderExpenseMenu() {
         var totals = computeTotals();
-        document.getElementById('expense-count-label').textContent = state.expenses.length + '件';
-        document.getElementById('subtotal-transport-label').textContent = formatYen(totals.transportTotal);
-        document.getElementById('subtotal-travel-misc-label').textContent = formatYen(totals.travelMiscTotal);
         document.getElementById('expense-total-label').textContent = formatYen(totals.grandTotal);
 
         var listEl = document.getElementById('expense-simple-list');
         if (state.expenses.length === 0) {
-          listEl.innerHTML = '<p class="text-xs text-[var(--muted-foreground)] py-3 text-center">まだ追加された明細はありません。上のボタンから追加できます。</p>';
+          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">まだ明細はありません。<br />上のボタンから取り込めます。</p>';
           return;
         }
 
         listEl.innerHTML = state.expenses.map(function (row) {
-          var isZero = Number(row.amount) === 0;
-          var isTransport = normalizeRowType(row) === 'transport';
-          var badgeCls = isTransport
-            ? 'soft-primary text-[var(--primary)] border'
-            : 'soft-warning text-[var(--warning)] border';
-          var badgeLabel = isTransport ? '交通費' : '旅費・雑費';
-
+          var isZero = Number(row.amount || 0) === 0;
+          var noteText = row.shortNote || '';
           return (
-            '<div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-2.5 flex items-start justify-between gap-2.5">' +
-              '<div class="min-w-0 space-y-1">' +
-                '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ' + badgeCls + '">' + badgeLabel + '</span>' +
-                  '<span class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">' + escapeHtml(shortDate(row.date)) + '</span>' +
-                '</div>' +
-                '<div class="text-xs sm:text-sm font-bold text-[var(--foreground)] break-words">' +
+            '<div class="py-3 flex items-center gap-3">' +
+              '<span class="text-xs font-semibold text-slate-400 tabular-nums w-10 shrink-0">' +
+                escapeHtml(shortDate(row.date)) +
+              '</span>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="text-sm font-bold text-slate-900 truncate">' +
                   escapeHtml(row.payee) +
                 '</div>' +
-                '<div class="text-[11px] text-[var(--muted-foreground)] leading-snug">' +
-                  escapeHtml(row.category) +
-                  (row.tax ? ' ／ ' + escapeHtml(row.tax) : '') +
-                  (row.note ? ' ／ ' + escapeHtml(row.note) : '') +
-                '</div>' +
+                (noteText
+                  ? '<div class="text-[11px] text-slate-500 mt-0.5 truncate">' + escapeHtml(noteText) + '</div>'
+                  : '') +
               '</div>' +
-              '<div class="flex flex-col items-end gap-1.5 shrink-0">' +
-                '<span class="text-sm font-bold tabular-nums ' + (isZero ? 'text-[var(--success)]' : 'text-[var(--foreground)]') + '">' +
-                  (isZero ? '¥0' : formatYen(row.amount)) +
-                '</span>' +
-                '<button type="button" data-del-exp="' + escapeHtml(row.id) + '" ' +
-                  'class="tap-btn text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] cursor-pointer">' +
-                  '削除' +
-                '</button>' +
-              '</div>' +
+              '<span class="text-sm font-bold tabular-nums shrink-0 ' + (isZero ? 'text-[#15803d]' : 'text-slate-900') + '">' +
+                (isZero ? '¥0' : formatYen(row.amount)) +
+              '</span>' +
+              '<button type="button" data-del-id="' + escapeHtml(row.id) + '" aria-label="削除" ' +
+                'class="tap-btn w-7 h-7 rounded-full text-slate-400 hover:text-[#b91c1c] hover:bg-red-50 flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer">' +
+                '✕' +
+              '</button>' +
             '</div>'
           );
         }).join('');
 
-        Array.prototype.forEach.call(listEl.querySelectorAll('[data-del-exp]'), function (btn) {
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-del-id]'), function (btn) {
           btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-del-exp');
+            var id = btn.getAttribute('data-del-id');
             state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
             saveStateSafe();
-            renderExpenseMenu();
+            renderHome();
             showToast('明細を削除しました');
           });
         });
       }
 
-      // ================================================================
-      // Flow A: 交通系ICスクショ取込
-      // ================================================================
-      function loadIcSample(sampleKey, isRealUpload, customPreviewUrl, customFileName) {
-        var sample = IC_SAMPLES[sampleKey];
-        if (!sample) return;
-        state.currentIcSampleKey = sampleKey;
-        state.icIsRealUpload = Boolean(isRealUpload);
-        state.icCheckedMap = {};
-        sample.rows.forEach(function (r) {
-          state.icCheckedMap[r.rowId] = r.defaultChecked;
+      function renderSettingsProfiles() {
+        var box = document.getElementById('settings-profile-list');
+        box.innerHTML = PROFILES.map(function (p, idx) {
+          var active = idx === state.profileIdx;
+          return (
+            '<button type="button" data-profile-idx="' + idx + '" ' +
+              'class="tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ' +
+              (active
+                ? 'border-[#0f2744] bg-[#0f2744] text-white'
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800') +
+            '">' + escapeHtml(p.label) + '</button>'
+          );
+        }).join('');
+
+        Array.prototype.forEach.call(box.querySelectorAll('[data-profile-idx]'), function (btn) {
+          btn.addEventListener('click', function () {
+            state.profileIdx = parseInt(btn.getAttribute('data-profile-idx'), 10);
+            saveStateSafe();
+            renderSettingsProfiles();
+            renderHome();
+            if (state.intakeMode === 'ic') renderIcList();
+            if (!document.getElementById('excel-preview-modal-root').classList.contains('hidden')) {
+              renderExcelPreview();
+            }
+            showToast('切替えました：' + getProfile().name);
+          });
         });
-
-        var imgEl = document.getElementById('ic-preview-img');
-        imgEl.src = customPreviewUrl || sample.getSvg();
-        document.getElementById('ic-preview-name').textContent = customFileName || sample.fileName;
-        document.getElementById('ic-preview-box').classList.remove('hidden');
-        document.getElementById('ic-upload-demo-note').classList.toggle('hidden', !isRealUpload);
-        document.getElementById('ic-extracted-section').classList.remove('hidden');
-
-        renderIcExtractedList();
       }
 
-      function renderIcExtractedList() {
-        var sample = IC_SAMPLES[state.currentIcSampleKey];
-        if (!sample) return;
-        var prof = getExpenseProfile();
-        var listEl = document.getElementById('ic-extracted-list');
+      // ================================================================
+      // 取込パネル描画（IC / 領収書）
+      // ================================================================
+      function setIntakeMode(mode) {
+        state.intakeMode = mode;
+        document.getElementById('intake-ic-panel').classList.toggle('hidden', mode !== 'ic');
+        document.getElementById('intake-receipt-panel').classList.toggle('hidden', mode !== 'receipt');
+      }
 
-        var selectedCount = 0;
-        var selectedSum = 0;
+      function openIcSample() {
+        state.icChecked = {};
+        IC_SAMPLE_ROWS.forEach(function (r) {
+          state.icChecked[r.rowId] = r.defaultChecked;
+        });
+        document.getElementById('intake-ic-preview-img').src = buildIcSvg();
+        setIntakeMode('ic');
+        renderIcList();
+        showToast('交通系IC履歴を読み取りました（私用は自動OFF）');
+      }
 
-        listEl.innerHTML = sample.rows.map(function (r) {
+      function renderIcList() {
+        var prof = getProfile();
+        document.getElementById('intake-ic-pass-note').textContent = prof.hasPass
+          ? '定期設定：' + prof.passShort + '（自動で引き算中）'
+          : '定期設定：定期なし（実費で計算）';
+
+        var listEl = document.getElementById('intake-ic-list');
+        var checkedCount = 0;
+
+        listEl.innerHTML = IC_SAMPLE_ROWS.map(function (r) {
           var rec = r.reconcile[prof.id];
-          var checked = Boolean(state.icCheckedMap[r.rowId]);
-          if (checked) {
-            selectedCount += 1;
-            selectedSum += rec.net;
-          }
+          var isChecked = Boolean(state.icChecked[r.rowId]);
+          if (isChecked) checkedCount += 1;
 
-          var badgeHtml = '';
-          if (rec.kind === 'private') {
-            badgeHtml = '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border soft-warning text-[var(--warning)] whitespace-nowrap">私用候補・自動OFF</span>';
-          } else if (rec.kind === 'pass') {
-            badgeHtml = '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border soft-success text-[var(--success)] whitespace-nowrap">定期区間内 ¥0</span>';
-          } else if (rec.kind === 'boundary') {
-            badgeHtml = '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border soft-primary text-[var(--primary)] whitespace-nowrap">定期境界差額</span>';
-          } else {
-            badgeHtml = '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] whitespace-nowrap">実費計算</span>';
-          }
-
-          var cardCls = checked
-            ? 'rounded-xl border-2 border-[var(--primary)] bg-[var(--card)] p-3 transition'
-            : (r.isPrivate
-              ? 'rounded-xl border border-dashed border-[var(--warning)] bg-[var(--content)] p-3 opacity-85 transition'
-              : 'rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 opacity-80 transition');
+          var badgeCls = 'text-slate-600 bg-slate-100';
+          if (rec.badgeKind === 'private') badgeCls = 'text-amber-800 bg-amber-100';
+          else if (rec.badgeKind === 'pass') badgeCls = 'text-[#15803d] bg-green-50';
+          else if (rec.badgeKind === 'boundary') badgeCls = 'text-[#0f2744] bg-blue-50';
 
           return (
-            '<label class="' + cardCls + ' flex items-start gap-2.5 cursor-pointer">' +
-              '<input type="checkbox" data-ic-row="' + escapeHtml(r.rowId) + '" ' + (checked ? 'checked ' : '') +
-                'class="mt-1 w-4 h-4 accent-[#0f2744] shrink-0 cursor-pointer" />' +
-              '<div class="min-w-0 flex-1 space-y-1">' +
+            '<label class="py-3 flex items-center gap-3 cursor-pointer ' + (isChecked ? '' : 'opacity-65') + '">' +
+              '<input type="checkbox" data-ic-row="' + escapeHtml(r.rowId) + '" ' + (isChecked ? 'checked ' : '') +
+                'class="w-4 h-4 accent-[#0f2744] shrink-0 cursor-pointer" />' +
+              '<div class="min-w-0 flex-1">' +
                 '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">' + escapeHtml(shortDate(r.date)) + '</span>' +
-                  badgeHtml +
+                  '<span class="text-[11px] font-semibold text-slate-400 tabular-nums">' + escapeHtml(shortDate(r.date)) + '</span>' +
+                  '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ' + badgeCls + '">' + escapeHtml(rec.badge) + '</span>' +
                 '</div>' +
-                '<div class="text-sm font-bold text-[var(--foreground)] break-words">' + escapeHtml(r.route) + '</div>' +
-                '<div class="text-[11px] text-[var(--muted-foreground)] leading-snug">' +
-                  escapeHtml(rec.label) +
-                  (rec.deduct > 0 ? '（元運賃 ' + formatYen(r.gross) + ' − 定期 ' + formatYen(rec.deduct) + '）' : '') +
-                '</div>' +
+                '<div class="text-sm font-bold text-slate-900 mt-0.5 truncate">' + escapeHtml(r.route) + '</div>' +
               '</div>' +
-              '<div class="text-right shrink-0">' +
-                '<div class="text-sm font-bold tabular-nums ' + (rec.net === 0 ? 'text-[var(--success)]' : (r.isPrivate ? 'text-[var(--warning)]' : 'text-[var(--foreground)]')) + '">' +
+              '<div class="text-right shrink-0 tabular-nums">' +
+                '<div class="text-sm font-bold ' + (rec.net === 0 ? 'text-[#15803d]' : (r.isPrivate ? 'text-amber-700' : 'text-slate-900')) + '">' +
                   formatYen(rec.net) +
                 '</div>' +
                 (rec.deduct > 0
-                  ? '<div class="text-[10px] text-[var(--muted-foreground)] line-through tabular-nums">' + formatYen(r.gross) + '</div>'
+                  ? '<div class="text-[10px] text-slate-400 line-through">' + formatYen(r.gross) + '</div>'
                   : '') +
               '</div>' +
             '</label>'
@@ -1314,293 +834,324 @@
 
         Array.prototype.forEach.call(listEl.querySelectorAll('[data-ic-row]'), function (chk) {
           chk.addEventListener('change', function () {
-            var id = chk.getAttribute('data-ic-row');
-            state.icCheckedMap[id] = chk.checked;
-            renderIcExtractedList();
+            state.icChecked[chk.getAttribute('data-ic-row')] = chk.checked;
+            renderIcList();
           });
         });
 
-        document.getElementById('ic-selected-summary').textContent =
-          '選択 ' + selectedCount + '件 ／ ' + formatYen(selectedSum);
-        var importBtn = document.getElementById('btn-import-ic-selected');
-        importBtn.disabled = selectedCount === 0;
-        importBtn.textContent = selectedCount === 0
-          ? '反映する行にチェックを入れてください'
-          : '＋ チェックした交通費をまとめて反映（' + selectedCount + '件・' + formatYen(selectedSum) + '）';
+        var addBtn = document.getElementById('btn-add-ic-checked');
+        addBtn.disabled = checkedCount === 0;
+        addBtn.textContent = checkedCount === 0
+          ? '追加する明細にチェックを入れてください'
+          : '＋ チェックした明細を追加する';
+      }
+
+      function openReceiptSample(key) {
+        var s = RECEIPT_SAMPLES[key];
+        if (!s) return;
+        clearObjectUrl(state.photoObjectUrl);
+        state.photoObjectUrl = null;
+
+        state.pendingReceiptMeta = {
+          type: s.type,
+          category: s.category,
+          tax: s.tax,
+          invoice: s.invoice,
+          note: s.note,
+          shortNote: s.shortNote
+        };
+
+        document.getElementById('intake-receipt-preview-img').src = buildReceiptSvg(s);
+        document.getElementById('intake-receipt-photo-note').classList.add('hidden');
+        document.getElementById('intake-date').value = s.date;
+        document.getElementById('intake-payee').value = s.payee;
+        document.getElementById('intake-amount').value = String(s.amount);
+        setIntakeMode('receipt');
+        showToast('領収書を読み取りました');
+      }
+
+      function openUserPhoto(file) {
+        clearObjectUrl(state.photoObjectUrl);
+        state.photoObjectUrl = URL.createObjectURL(file);
+
+        state.pendingReceiptMeta = {
+          type: 'travel_misc',
+          category: 'その他業務経費',
+          tax: '10%',
+          invoice: '要確認',
+          note: '写真から取込',
+          shortNote: '写真取込'
+        };
+
+        document.getElementById('intake-receipt-preview-img').src = state.photoObjectUrl;
+        document.getElementById('intake-receipt-photo-note').classList.remove('hidden');
+        document.getElementById('intake-date').value = '2026-12-25';
+        document.getElementById('intake-payee').value = '';
+        document.getElementById('intake-amount').value = '';
+        setIntakeMode('receipt');
+        showToast('写真を選びました。内容と金額を入力してください');
       }
 
       // ================================================================
-      // Flow B: 他店舗応援えらび
+      // 会社指定エクセル書式（プレビュー表示・.xls出力）
       // ================================================================
-      function renderSupportPicker() {
-        var grid = document.getElementById('support-hotel-grid');
-        grid.innerHTML = HOTEL_OPTIONS.map(function (h) {
-          var selected = state.selectedHotelKey === h.key;
-          return (
-            '<button type="button" data-hotel-key="' + escapeHtml(h.key) + '" ' +
-              'class="tap-btn py-3.5 px-3 rounded-xl text-sm font-bold border-2 transition cursor-pointer ' +
-              (selected
-                ? 'border-[var(--primary)] soft-primary text-[var(--foreground)]'
-                : 'border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)]') +
-            '">' + escapeHtml(h.label) + '</button>'
-          );
-        }).join('');
-
-        Array.prototype.forEach.call(grid.querySelectorAll('[data-hotel-key]'), function (btn) {
-          btn.addEventListener('click', function () {
-            state.selectedHotelKey = btn.getAttribute('data-hotel-key');
-            renderSupportPicker();
-          });
-        });
-
-        var roundBtn = document.getElementById('btn-trip-round');
-        var oneBtn = document.getElementById('btn-trip-oneway');
-        var activeCls = 'tap-btn py-2.5 rounded-xl border-2 border-[var(--primary)] soft-primary text-sm font-bold text-[var(--foreground)] cursor-pointer';
-        var idleCls = 'tap-btn py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer';
-        roundBtn.className = state.selectedTripMode === 'round' ? activeCls : idleCls;
-        oneBtn.className = state.selectedTripMode === 'oneway' ? activeCls : idleCls;
-
-        var prof = getExpenseProfile();
-        var rule = SUPPORT_MATRIX[prof.id][state.selectedHotelKey];
-        var mult = state.selectedTripMode === 'round' ? 2 : 1;
-        var gross = rule.gross * mult;
-        var deduct = rule.deduct * mult;
-        var net = rule.net * mult;
-        var box = document.getElementById('support-result-box');
-        var addBtn = document.getElementById('btn-add-support-row');
-
-        if (net === 0) {
-          box.className = 'rounded-2xl border soft-success p-4 text-sm leading-relaxed text-[var(--foreground)]';
-          box.innerHTML = '定期区間（<strong>' + escapeHtml(prof.passShort) + '</strong>）の範囲内のため、<strong class="text-[var(--success)]">¥0（精算不要）</strong>です！';
-          addBtn.textContent = '＋ ¥0（記録だけ残す）';
-        } else {
-          box.className = 'rounded-2xl border soft-primary p-4 text-sm leading-relaxed text-[var(--foreground)]';
-          var detailLine = prof.hasPass
-            ? '定期区間（<strong>' + escapeHtml(prof.passShort) + '</strong>）を自動反映' + (deduct > 0 ? '（元 ' + formatYen(gross) + ' − 定期 ' + formatYen(deduct) + '）' : '')
-            : '定期なしのため通常運賃（実費）で計算';
-          box.innerHTML = detailLine + '<br />精算額 <strong class="text-xl text-[var(--primary)] tabular-nums">' + formatYen(net) + '</strong> を計上します。';
-          addBtn.textContent = '＋ この内容で追加する（' + formatYen(net) + '）';
-        }
-      }
-
-      // ================================================================
-      // 会社指定Excel書式（プレビューHTML・.xls・TSV・CSV）
-      // ================================================================
-      function buildFormattedSheetInnerHtml(isForExcelFile) {
-        var prof = getExpenseProfile();
+      function buildPreviewTableHtml() {
+        var prof = getProfile();
         var totals = computeTotals();
-        var transportRows = state.expenses.filter(function (r) { return normalizeRowType(r) === 'transport'; });
-        var travelMiscRows = state.expenses.filter(function (r) { return normalizeRowType(r) === 'travel_misc'; });
 
-        function cellStyle(extra) {
-          return isForExcelFile
-            ? ' style="border:1px solid #94a3b8;padding:6px 8px;' + (extra || '') + '"'
-            : (extra ? ' style="' + extra + '"' : '');
-        }
-
-        function thStyle(extra) {
-          return isForExcelFile
-            ? ' style="border:1px solid #94a3b8;padding:6px 8px;background:#e2e8f0;font-weight:bold;' + (extra || '') + '"'
-            : (extra ? ' style="' + extra + '"' : '');
-        }
-
-        function renderRows(rows, emptyText) {
-          if (rows.length === 0) {
-            return '<tr><td colspan="7"' + cellStyle('text-align:center;color:#64748b;') + '>' + escapeHtml(emptyText) + '</td></tr>';
-          }
-          return rows.map(function (r) {
-            return '<tr>' +
-              '<td' + cellStyle('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.date)) + '</td>' +
-              '<td' + cellStyle('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.category)) + '</td>' +
-              '<td' + cellStyle('') + '>' + escapeHtml(sanitizeCell(r.payee)) + '</td>' +
-              '<td' + cellStyle('') + '>' + escapeHtml(sanitizeCell(r.note || '')) + '</td>' +
-              '<td' + cellStyle('text-align:center;white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.tax || '')) + '</td>' +
-              '<td' + cellStyle("font-family:monospace;white-space:nowrap;mso-number-format:'@';") + '>' + escapeHtml(sanitizeCell(r.invoice || '')) + '</td>' +
-              '<td' + cellStyle("text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? Number(r.amount || 0) : escapeHtml(formatYen(r.amount))) +
-              '</td>' +
-            '</tr>';
-          }).join('');
-        }
-
-        var tableOpen = isForExcelFile
-          ? '<table style="border-collapse:collapse;font-family:\'Yu Gothic\',sans-serif;font-size:12px;width:100%;">'
-          : '<table class="excel-sheet-table w-full border-collapse text-xs min-w-[680px]">';
+        var rowsHtml = state.expenses.length === 0
+          ? '<tr><td colspan="4" style="text-align:center;color:#64748b;">明細はありません</td></tr>'
+          : state.expenses.map(function (r) {
+              return '<tr>' +
+                '<td style="white-space:nowrap;">' + escapeHtml(shortDate(r.date)) + '</td>' +
+                '<td>' + escapeHtml(r.payee) + '</td>' +
+                '<td style="color:#475569;">' + escapeHtml(r.shortNote || r.note || '') + '</td>' +
+                '<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;">' + escapeHtml(formatYen(r.amount)) + '</td>' +
+              '</tr>';
+            }).join('');
 
         return (
-          tableOpen +
-            // 表題ブロック
+          '<table class="sheet-table w-full border-collapse text-xs min-w-[460px]">' +
             '<tr>' +
-              '<td colspan="7"' + cellStyle('background:#0f2744;color:#ffffff;font-weight:bold;font-size:15px;padding:10px 12px;') + '>' +
-                'FP 会社指定 経費精算書（ダミー様式）' +
+              '<td colspan="4" style="background:#0f2744;color:#ffffff;font-weight:700;font-size:14px;padding:10px 12px;border-color:#0f2744;">' +
+                '会社指定 経費精算書（2026年12月度）' +
               '</td>' +
             '</tr>' +
             '<tr>' +
-              '<th' + thStyle('') + '>申請月</th>' +
-              '<td' + cellStyle('') + '>2026年12月度</td>' +
-              '<th' + thStyle('') + '>所属</th>' +
-              '<td' + cellStyle('') + '>' + escapeHtml(sanitizeCell(prof.branch)) + '</td>' +
-              '<th' + thStyle('') + '>申請者名</th>' +
-              '<td colspan="2"' + cellStyle('font-weight:bold;') + '>' + escapeHtml(sanitizeCell(prof.name)) + '</td>' +
+              '<th>申請者</th>' +
+              '<td>' + escapeHtml(prof.name) + '（' + escapeHtml(prof.branch) + '）</td>' +
+              '<th>定期区間</th>' +
+              '<td>' + escapeHtml(prof.passShort) + '</td>' +
             '</tr>' +
             '<tr>' +
-              '<th' + thStyle('') + '>定期区間</th>' +
-              '<td colspan="3"' + cellStyle('') + '>' + escapeHtml(sanitizeCell(prof.passShort)) + '</td>' +
-              '<th' + thStyle('') + '>様式区分</th>' +
-              '<td colspan="2"' + cellStyle('') + '>試作プレビュー（全データ架空）</td>' +
+              '<th>日付</th>' +
+              '<th>内容・区間</th>' +
+              '<th>メモ</th>' +
+              '<th style="text-align:right;">金額</th>' +
             '</tr>' +
-            '<tr><td colspan="7"' + cellStyle('border:none;padding:6px;background:#ffffff;') + '></td></tr>' +
-            // 【1】交通費・応援移動明細
+            rowsHtml +
             '<tr>' +
-              '<td colspan="7"' + cellStyle('background:#dbeafe;color:#0f2744;font-weight:bold;padding:6px 8px;') + '>' +
-                '【1】交通費・応援移動明細' +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<th' + thStyle('') + '>日付</th>' +
-              '<th' + thStyle('') + '>区分</th>' +
-              '<th' + thStyle('') + '>区間・支払先</th>' +
-              '<th' + thStyle('') + '>定期控除メモ・備考</th>' +
-              '<th' + thStyle('text-align:center;') + '>税率</th>' +
-              '<th' + thStyle('') + '>適格番号</th>' +
-              '<th' + thStyle('text-align:right;') + '>金額(円)</th>' +
-            '</tr>' +
-            renderRows(transportRows, '交通費の明細はありません') +
-            '<tr>' +
-              '<td colspan="6"' + cellStyle('text-align:right;font-weight:bold;background:#f8fafc;') + '>交通費 小計</td>' +
-              '<td' + cellStyle("text-align:right;font-weight:bold;background:#f8fafc;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.transportTotal : escapeHtml(formatYen(totals.transportTotal))) +
-              '</td>' +
-            '</tr>' +
-            '<tr><td colspan="7"' + cellStyle('border:none;padding:6px;background:#ffffff;') + '></td></tr>' +
-            // 【2】旅費・雑費明細
-            '<tr>' +
-              '<td colspan="7"' + cellStyle('background:#fef3c7;color:#92400e;font-weight:bold;padding:6px 8px;') + '>' +
-                '【2】旅費・雑費（FPスマイル等）明細' +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<th' + thStyle('') + '>日付</th>' +
-              '<th' + thStyle('') + '>区分</th>' +
-              '<th' + thStyle('') + '>支払先・内容</th>' +
-              '<th' + thStyle('') + '>備考</th>' +
-              '<th' + thStyle('text-align:center;') + '>税率</th>' +
-              '<th' + thStyle('') + '>適格番号</th>' +
-              '<th' + thStyle('text-align:right;') + '>金額(円)</th>' +
-            '</tr>' +
-            renderRows(travelMiscRows, '旅費・雑費の明細はありません') +
-            '<tr>' +
-              '<td colspan="6"' + cellStyle('text-align:right;font-weight:bold;background:#f8fafc;') + '>旅費・雑費 小計</td>' +
-              '<td' + cellStyle("text-align:right;font-weight:bold;background:#f8fafc;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.travelMiscTotal : escapeHtml(formatYen(totals.travelMiscTotal))) +
-              '</td>' +
-            '</tr>' +
-            '<tr><td colspan="7"' + cellStyle('border:none;padding:6px;background:#ffffff;') + '></td></tr>' +
-            // 税率別サマリー & 総合計
-            '<tr>' +
-              '<th colspan="2"' + thStyle('') + '>税率別集計</th>' +
-              '<th' + thStyle('text-align:right;') + '>10%対象</th>' +
-              '<td' + cellStyle("text-align:right;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.tax10 : escapeHtml(formatYen(totals.tax10))) +
-              '</td>' +
-              '<th' + thStyle('text-align:right;') + '>軽減8%対象</th>' +
-              '<td colspan="2"' + cellStyle("text-align:right;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.tax8 : escapeHtml(formatYen(totals.tax8))) +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<td colspan="2"' + cellStyle('background:#f8fafc;color:#475569;font-size:11px;') + '>※公共交通特例含む</td>' +
-              '<th' + thStyle('text-align:right;') + '>非課税/特例</th>' +
-              '<td' + cellStyle("text-align:right;white-space:nowrap;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.taxExempt : escapeHtml(formatYen(totals.taxExempt))) +
-              '</td>' +
-              '<th colspan="2"' + cellStyle('background:#0f2744;color:#ffffff;font-weight:bold;text-align:right;border:1px solid #0f2744;padding:8px;') + '>総合計（精算額）</th>' +
-              '<td' + cellStyle("background:#0f2744;color:#ffffff;font-weight:bold;font-size:14px;text-align:right;white-space:nowrap;border:1px solid #0f2744;padding:8px;mso-number-format:'#,##0';") + '>' +
-                (isForExcelFile ? totals.grandTotal : escapeHtml(formatYen(totals.grandTotal))) +
+              '<th colspan="3" style="text-align:right;background:#f8fafc;">合計金額</th>' +
+              '<td style="text-align:right;font-weight:700;font-size:14px;color:#0f2744;background:#f8fafc;white-space:nowrap;font-variant-numeric:tabular-nums;">' +
+                escapeHtml(formatYen(totals.grandTotal)) +
               '</td>' +
             '</tr>' +
           '</table>'
         );
       }
 
-      function buildExpenseExcelHtml() {
-        return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
-          '<head><meta charset="UTF-8" /></head><body>' +
-          buildFormattedSheetInnerHtml(true) +
-          '</body></html>';
-      }
-
-      function buildExpenseCsv() {
-        var prof = getExpenseProfile();
+      // ダウンロード用 .xls（税率・適格登録番号・小計・数式無害化を裏側で正確に出力）
+      function buildExcelFileHtml() {
+        var prof = getProfile();
         var totals = computeTotals();
-        var lines = [
-          '"FP 会社指定 経費精算書（ダミー様式）"',
-          '"申請月","2026年12月度","所属","' + sanitizeCell(prof.branch) + '","申請者","' + sanitizeCell(prof.name) + '","定期","' + sanitizeCell(prof.passShort) + '"',
-          '"大分類","日付","区分","支払先・区間","税率","適格番号","備考","金額(円)"'
-        ];
-        state.expenses.forEach(function (r) {
-          var groupLabel = normalizeRowType(r) === 'transport' ? '【1】交通費' : '【2】旅費・雑費';
-          lines.push([groupLabel, r.date, r.category, r.payee, r.tax || '', r.invoice || '', r.note || '', r.amount]
-            .map(function (c) { return '"' + sanitizeCell(c).replace(/"/g, '""') + '"'; }).join(','));
-        });
-        lines.push('"","","","","","","交通費 小計",' + totals.transportTotal);
-        lines.push('"","","","","","","旅費・雑費 小計",' + totals.travelMiscTotal);
-        lines.push('"","","","","","","10%対象",' + totals.tax10);
-        lines.push('"","","","","","","軽減8%対象",' + totals.tax8);
-        lines.push('"","","","","","","非課税/特例",' + totals.taxExempt);
-        lines.push('"","","","","","","総合計",' + totals.grandTotal);
-        return lines.join('\r\n');
-      }
+        var transportRows = state.expenses.filter(function (r) { return inferType(r) === 'transport'; });
+        var travelMiscRows = state.expenses.filter(function (r) { return inferType(r) === 'travel_misc'; });
 
-      function buildExpenseTsv() {
-        var lines = [['大分類', '日付', '区分', '支払先・区間', '税率', '適格番号', '備考', '金額(円)'].join('\t')];
-        state.expenses.forEach(function (r) {
-          var groupLabel = normalizeRowType(r) === 'transport' ? '【1】交通費' : '【2】旅費・雑費';
-          lines.push([groupLabel, r.date, r.category, r.payee, r.tax || '', r.invoice || '', r.note || '', r.amount]
-            .map(function (c) { return sanitizeCell(c).replace(/[\t\r\n]+/g, ' '); }).join('\t'));
-        });
-        return lines.join('\n');
-      }
-
-      function renderExcelPreviewModalContent() {
-        document.getElementById('excel-preview-sheet-body').innerHTML = buildFormattedSheetInnerHtml(false);
-      }
-
-      function openExcelPreviewModal() {
-        renderExcelPreviewModalContent();
-        document.getElementById('excel-preview-modal-root').classList.remove('hidden');
-      }
-
-      // ================================================================
-      // 領収書サンプル反映
-      // ================================================================
-      function applyReceiptSample(key) {
-        var s = OCR_SAMPLES[key];
-        if (!s) return;
-        document.getElementById('ocr-date').value = s.date;
-        document.getElementById('ocr-category').value = s.category;
-        document.getElementById('ocr-payee').value = s.payee;
-        document.getElementById('ocr-amount').value = s.amount;
-        document.getElementById('ocr-tax').value = s.tax;
-        document.getElementById('ocr-invoice').value = s.invoice;
-        document.getElementById('ocr-note').value = s.note;
-
-        if (state.receiptPreviewUrl) {
-          URL.revokeObjectURL(state.receiptPreviewUrl);
-          state.receiptPreviewUrl = null;
+        function td(style) {
+          return ' style="border:1px solid #94a3b8;padding:6px 8px;' + (style || '') + '"';
         }
-        document.getElementById('receipt-preview-img').src = buildReceiptSvg(s);
-        document.getElementById('receipt-preview-name').textContent = s.title + '（サンプル見本）';
-        document.getElementById('receipt-preview-box').classList.remove('hidden');
-        showToast('サンプル領収書を読み取りました');
+        function th(style) {
+          return ' style="border:1px solid #94a3b8;padding:6px 8px;background:#e2e8f0;font-weight:bold;' + (style || '') + '"';
+        }
+        function renderGroupRows(rows, emptyMsg) {
+          if (rows.length === 0) {
+            return '<tr><td colspan="7"' + td('text-align:center;color:#64748b;') + '>' + escapeHtml(emptyMsg) + '</td></tr>';
+          }
+          return rows.map(function (r) {
+            return '<tr>' +
+              '<td' + td('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.date)) + '</td>' +
+              '<td' + td('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.category || '')) + '</td>' +
+              '<td' + td('') + '>' + escapeHtml(sanitizeCell(r.payee || '')) + '</td>' +
+              '<td' + td('') + '>' + escapeHtml(sanitizeCell(r.note || r.shortNote || '')) + '</td>' +
+              '<td' + td('text-align:center;white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.tax || '')) + '</td>' +
+              '<td' + td("white-space:nowrap;mso-number-format:'@';") + '>' + escapeHtml(sanitizeCell(r.invoice || '')) + '</td>' +
+              '<td' + td("text-align:right;white-space:nowrap;mso-number-format:'#,##0';") + '>' + Number(r.amount || 0) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        return (
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+          '<head><meta charset="UTF-8" /></head><body>' +
+          '<table style="border-collapse:collapse;font-family:\'Yu Gothic\',sans-serif;font-size:12px;width:100%;">' +
+            '<tr><td colspan="7"' + td('background:#0f2744;color:#ffffff;font-weight:bold;font-size:15px;padding:10px 12px;') + '>' +
+              'FP 会社指定 経費精算書（ダミー様式）' +
+            '</td></tr>' +
+            '<tr>' +
+              '<th' + th() + '>申請月</th><td' + td() + '>2026年12月度</td>' +
+              '<th' + th() + '>所属</th><td' + td() + '>' + escapeHtml(sanitizeCell(prof.branch)) + '</td>' +
+              '<th' + th() + '>申請者名</th><td colspan="2"' + td('font-weight:bold;') + '>' + escapeHtml(sanitizeCell(prof.name)) + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<th' + th() + '>定期区間</th><td colspan="3"' + td() + '>' + escapeHtml(sanitizeCell(prof.passShort)) + '</td>' +
+              '<th' + th() + '>様式区分</th><td colspan="2"' + td() + '>試作プレビュー（全データ架空）</td>' +
+            '</tr>' +
+            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
+            '<tr><td colspan="7"' + td('background:#dbeafe;color:#0f2744;font-weight:bold;') + '>【1】交通費・応援移動明細</td></tr>' +
+            '<tr>' +
+              '<th' + th() + '>日付</th><th' + th() + '>区分</th><th' + th() + '>区間・支払先</th>' +
+              '<th' + th() + '>定期控除メモ・備考</th><th' + th('text-align:center;') + '>税率</th>' +
+              '<th' + th() + '>適格登録番号</th><th' + th('text-align:right;') + '>金額(円)</th>' +
+            '</tr>' +
+            renderGroupRows(transportRows, '交通費の明細はありません') +
+            '<tr><td colspan="6"' + td('text-align:right;font-weight:bold;background:#f8fafc;') + '>交通費 小計</td>' +
+              '<td' + td("text-align:right;font-weight:bold;background:#f8fafc;mso-number-format:'#,##0';") + '>' + totals.transportTotal + '</td></tr>' +
+            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
+            '<tr><td colspan="7"' + td('background:#fef3c7;color:#92400e;font-weight:bold;') + '>【2】旅費・雑費（FPスマイル等）明細</td></tr>' +
+            '<tr>' +
+              '<th' + th() + '>日付</th><th' + th() + '>区分</th><th' + th() + '>支払先・内容</th>' +
+              '<th' + th() + '>備考</th><th' + th('text-align:center;') + '>税率</th>' +
+              '<th' + th() + '>適格登録番号</th><th' + th('text-align:right;') + '>金額(円)</th>' +
+            '</tr>' +
+            renderGroupRows(travelMiscRows, '旅費・雑費の明細はありません') +
+            '<tr><td colspan="6"' + td('text-align:right;font-weight:bold;background:#f8fafc;') + '>旅費・雑費 小計</td>' +
+              '<td' + td("text-align:right;font-weight:bold;background:#f8fafc;mso-number-format:'#,##0';") + '>' + totals.travelMiscTotal + '</td></tr>' +
+            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
+            '<tr>' +
+              '<th colspan="2"' + th() + '>税率別集計</th>' +
+              '<th' + th('text-align:right;') + '>10%対象</th>' +
+              '<td' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.tax10 + '</td>' +
+              '<th' + th('text-align:right;') + '>軽減8%対象</th>' +
+              '<td colspan="2"' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.tax8 + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td colspan="2"' + td('background:#f8fafc;color:#475569;font-size:11px;') + '>※公共交通特例含む</td>' +
+              '<th' + th('text-align:right;') + '>非課税/特例</th>' +
+              '<td' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.taxExempt + '</td>' +
+              '<th colspan="2"' + td('background:#0f2744;color:#ffffff;font-weight:bold;text-align:right;border:1px solid #0f2744;padding:8px;') + '>総合計（精算額）</th>' +
+              '<td' + td("background:#0f2744;color:#ffffff;font-weight:bold;font-size:14px;text-align:right;border:1px solid #0f2744;padding:8px;mso-number-format:'#,##0';") + '>' + totals.grandTotal + '</td>' +
+            '</tr>' +
+          '</table>' +
+          '</body></html>'
+        );
+      }
+
+      function renderExcelPreview() {
+        document.getElementById('excel-preview-sheet-body').innerHTML = buildPreviewTableHtml();
       }
 
       // ================================================================
       // イベント設定
       // ================================================================
-      document.getElementById('btn-font-toggle').addEventListener('click', function () {
-        var large = document.documentElement.classList.toggle('font-large');
-        this.textContent = large ? '文字: 大' : '文字: 標準';
+      // ホーム ⇄ 取込画面
+      document.getElementById('btn-open-intake').addEventListener('click', function () {
+        setView('intake');
+      });
+      document.getElementById('btn-intake-back').addEventListener('click', function () {
+        setView('menu');
+      });
+
+      // ファイル選択
+      document.getElementById('intake-file-input').addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        openUserPhoto(file);
+        this.value = '';
+      });
+
+      // ワンタップ見本3種
+      document.getElementById('btn-sample-ic').addEventListener('click', openIcSample);
+      document.getElementById('btn-sample-smile').addEventListener('click', function () {
+        openReceiptSample('smile');
+      });
+      document.getElementById('btn-sample-shinkansen').addEventListener('click', function () {
+        openReceiptSample('shinkansen');
+      });
+
+      // IC明細追加
+      document.getElementById('btn-add-ic-checked').addEventListener('click', function () {
+        var prof = getProfile();
+        var addedCount = 0;
+        var addedSum = 0;
+
+        IC_SAMPLE_ROWS.forEach(function (r) {
+          if (!state.icChecked[r.rowId]) return;
+          var rec = r.reconcile[prof.id];
+          var isPrivate = Boolean(r.isPrivate);
+          state.expenses.push({
+            id: 'EXP-' + state.nextSeq++,
+            type: isPrivate ? 'travel_misc' : 'transport',
+            date: r.date,
+            category: isPrivate ? 'その他業務経費' : '他店舗応援・電車',
+            payee: isPrivate ? r.route + '（手動ON）' : r.route,
+            amount: rec.net,
+            tax: isPrivate ? '軽減8%' : '10%',
+            invoice: isPrivate ? '要確認' : '対象外(公共交通特例)',
+            note: rec.excelNote,
+            shortNote: rec.badge
+          });
+          addedCount += 1;
+          addedSum += rec.net;
+        });
+
+        if (addedCount === 0) return;
+        saveStateSafe();
+        setIntakeMode('none');
+        renderHome();
+        setView('menu');
+        showToast(addedCount + '件（' + formatYen(addedSum) + '）を追加しました');
+      });
+
+      // 領収書・写真追加
+      document.getElementById('intake-receipt-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var meta = state.pendingReceiptMeta || {
+          type: 'travel_misc',
+          category: 'その他業務経費',
+          tax: '10%',
+          invoice: '要確認',
+          note: '',
+          shortNote: ''
+        };
+        var dateVal = document.getElementById('intake-date').value || '2026-12-25';
+        var payeeVal = document.getElementById('intake-payee').value.trim();
+        var amtVal = Math.max(0, parseInt(document.getElementById('intake-amount').value, 10) || 0);
+        if (!payeeVal) return;
+
+        state.expenses.push({
+          id: 'EXP-' + state.nextSeq++,
+          type: meta.type,
+          date: dateVal,
+          category: meta.category,
+          payee: payeeVal,
+          amount: amtVal,
+          tax: meta.tax,
+          invoice: meta.invoice,
+          note: meta.note,
+          shortNote: meta.shortNote
+        });
+        saveStateSafe();
+        clearObjectUrl(state.photoObjectUrl);
+        state.photoObjectUrl = null;
+        state.pendingReceiptMeta = null;
+        setIntakeMode('none');
+        renderHome();
+        setView('menu');
+        showToast('追加しました（' + formatYen(amtVal) + '）');
+      });
+
+      // 設定モーダル
+      document.getElementById('btn-open-settings').addEventListener('click', function () {
+        renderSettingsProfiles();
+        applyFontSize();
+        document.getElementById('settings-modal-root').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', function () {
+        document.getElementById('settings-modal-root').classList.add('hidden');
+      });
+      document.getElementById('settings-modal-root').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.add('hidden');
+      });
+
+      document.getElementById('btn-font-normal').addEventListener('click', function () {
+        state.fontLarge = false;
+        saveStateSafe();
+        applyFontSize();
+      });
+      document.getElementById('btn-font-large').addEventListener('click', function () {
+        state.fontLarge = true;
+        saveStateSafe();
+        applyFontSize();
       });
 
       document.getElementById('btn-reset-demo').addEventListener('click', function () {
@@ -1609,233 +1160,46 @@
         } catch (err) {
           // ignore
         }
-        if (state.icPreviewUrl) {
-          URL.revokeObjectURL(state.icPreviewUrl);
-          state.icPreviewUrl = null;
-        }
-        if (state.receiptPreviewUrl) {
-          URL.revokeObjectURL(state.receiptPreviewUrl);
-          state.receiptPreviewUrl = null;
-        }
-        state.expenseProfileIdx = 0;
+        clearObjectUrl(state.photoObjectUrl);
+        state.photoObjectUrl = null;
+        state.profileIdx = 0;
+        state.fontLarge = false;
         state.expenses = createInitialExpenses();
-        state.nextExpSeq = 3;
-        state.selectedHotelKey = 'kyoto';
-        state.selectedTripMode = 'round';
-        state.currentIcSampleKey = null;
-        state.icCheckedMap = {};
-        state.icIsRealUpload = false;
-
-        document.getElementById('ic-preview-box').classList.add('hidden');
-        document.getElementById('ic-extracted-section').classList.add('hidden');
-        document.getElementById('ic-upload-demo-note').classList.add('hidden');
-        document.getElementById('receipt-preview-box').classList.add('hidden');
-        document.getElementById('ic-file-input').value = '';
-        document.getElementById('receipt-file-input').value = '';
-
-        setExpenseView('menu');
-        renderAllProfilesAndViews();
+        state.nextSeq = 2;
+        state.icChecked = {};
+        state.pendingReceiptMeta = null;
+        setIntakeMode('none');
+        applyFontSize();
+        renderSettingsProfiles();
+        renderHome();
+        setView('menu');
+        document.getElementById('settings-modal-root').classList.add('hidden');
         showToast('初期状態にもどしました');
       });
 
-      // ナビ・定期切替
-      document.getElementById('btn-cycle-expense-profile').addEventListener('click', cycleProfile);
-      document.getElementById('btn-ic-cycle-profile').addEventListener('click', cycleProfile);
-
-      document.getElementById('btn-go-ic').addEventListener('click', function () {
-        if (!state.currentIcSampleKey) {
-          loadIcSample('sample1', false);
-        } else {
-          renderIcExtractedList();
-        }
-        setExpenseView('ic');
+      // エクセルプレビューモーダル & ダウンロード
+      document.getElementById('btn-open-excel-preview').addEventListener('click', function () {
+        renderExcelPreview();
+        document.getElementById('excel-preview-modal-root').classList.remove('hidden');
       });
-      document.getElementById('btn-go-support').addEventListener('click', function () {
-        renderSupportPicker();
-        setExpenseView('support');
-      });
-      document.getElementById('btn-go-receipt').addEventListener('click', function () {
-        setExpenseView('receipt');
-      });
-
-      document.getElementById('btn-ic-back').addEventListener('click', function () { setExpenseView('menu'); });
-      document.getElementById('btn-support-back').addEventListener('click', function () { setExpenseView('menu'); });
-      document.getElementById('btn-receipt-back').addEventListener('click', function () { setExpenseView('menu'); });
-
-      // Flow A: ICスクショ
-      document.getElementById('btn-ic-sample-1').addEventListener('click', function () {
-        if (state.icPreviewUrl) {
-          URL.revokeObjectURL(state.icPreviewUrl);
-          state.icPreviewUrl = null;
-        }
-        loadIcSample('sample1', false);
-        showToast('IC履歴スクショ①を読み取りました');
-      });
-
-      document.getElementById('btn-ic-sample-2').addEventListener('click', function () {
-        if (state.icPreviewUrl) {
-          URL.revokeObjectURL(state.icPreviewUrl);
-          state.icPreviewUrl = null;
-        }
-        loadIcSample('sample2', false);
-        showToast('IC履歴スクショ②を読み取りました（私用コンビニ1件を自動OFF）');
-      });
-
-      document.getElementById('ic-file-input').addEventListener('change', function () {
-        var file = this.files && this.files[0];
-        if (!file) return;
-        if (state.icPreviewUrl) URL.revokeObjectURL(state.icPreviewUrl);
-        state.icPreviewUrl = URL.createObjectURL(file);
-        loadIcSample('sample1', true, state.icPreviewUrl, file.name);
-        showToast('スクショを選択しました（デモ読取結果を表示中）');
-      });
-
-      document.getElementById('btn-import-ic-selected').addEventListener('click', function () {
-        var sample = IC_SAMPLES[state.currentIcSampleKey];
-        if (!sample) return;
-        var prof = getExpenseProfile();
-        var addedCount = 0;
-        var addedTotal = 0;
-
-        sample.rows.forEach(function (r) {
-          if (!state.icCheckedMap[r.rowId]) return;
-          var rec = r.reconcile[prof.id];
-          var isPrivateRow = Boolean(r.isPrivate);
-          state.expenses.push({
-            id: 'EXP-' + state.nextExpSeq++,
-            type: isPrivateRow ? 'travel_misc' : 'transport',
-            date: r.date,
-            category: isPrivateRow ? 'その他業務経費' : '他店舗応援・電車',
-            payee: isPrivateRow ? r.route + '（手動ON）' : 'IC取込：' + r.route,
-            amount: rec.net,
-            tax: isPrivateRow ? '軽減8%' : '10%',
-            invoice: isPrivateRow ? '要確認' : '対象外(公共交通特例)',
-            note: rec.deduct > 0
-              ? '定期境界差額（元' + formatYen(r.gross) + '−定期' + formatYen(rec.deduct) + '）'
-              : (rec.net === 0 ? '定期区間内のため ¥0' : (prof.hasPass ? 'ICスクショ取込' : '定期なし実費'))
-          });
-          addedCount += 1;
-          addedTotal += rec.net;
-        });
-
-        if (addedCount === 0) return;
-        saveStateSafe();
-        renderExpenseMenu();
-        setExpenseView('menu');
-        showToast('IC履歴を ' + addedCount + '件（' + formatYen(addedTotal) + '）反映しました');
-      });
-
-      // Flow B: 他店舗応援
-      document.getElementById('btn-trip-round').addEventListener('click', function () {
-        state.selectedTripMode = 'round';
-        renderSupportPicker();
-      });
-      document.getElementById('btn-trip-oneway').addEventListener('click', function () {
-        state.selectedTripMode = 'oneway';
-        renderSupportPicker();
-      });
-      document.getElementById('btn-add-support-row').addEventListener('click', function () {
-        var prof = getExpenseProfile();
-        var rule = SUPPORT_MATRIX[prof.id][state.selectedHotelKey];
-        var mult = state.selectedTripMode === 'round' ? 2 : 1;
-        var tripLabel = state.selectedTripMode === 'round' ? '往復' : '片道';
-        var net = rule.net * mult;
-        state.expenses.push({
-          id: 'EXP-' + state.nextExpSeq++,
-          type: 'transport',
-          date: document.getElementById('support-date-input').value || '2026-12-26',
-          category: '他店舗応援・電車',
-          payee: rule.name + '（' + tripLabel + '）',
-          amount: net,
-          tax: '10%',
-          invoice: '対象外(公共交通特例)',
-          note: rule.note
-        });
-        saveStateSafe();
-        renderExpenseMenu();
-        setExpenseView('menu');
-        showToast(net === 0 ? '定期区間内のため ¥0 で記録しました' : rule.name + '（' + formatYen(net) + '）を追加しました');
-      });
-
-      // Flow C: 領収書撮影
-      document.getElementById('receipt-file-input').addEventListener('change', function () {
-        var file = this.files && this.files[0];
-        if (!file) return;
-        if (state.receiptPreviewUrl) URL.revokeObjectURL(state.receiptPreviewUrl);
-        state.receiptPreviewUrl = URL.createObjectURL(file);
-        document.getElementById('receipt-preview-img').src = state.receiptPreviewUrl;
-        document.getElementById('receipt-preview-name').textContent = file.name;
-        document.getElementById('receipt-preview-box').classList.remove('hidden');
-        showToast('写真を選びました。金額と費目を確認してください');
-      });
-
-      ['smile', 'shinkansen', 'hotel', 'taxi'].forEach(function (k) {
-        document.getElementById('btn-ocr-' + k).addEventListener('click', function () {
-          applyReceiptSample(k);
-        });
-      });
-
-      document.getElementById('receipt-verify-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var cat = document.getElementById('ocr-category').value;
-        var amt = Math.max(0, parseInt(document.getElementById('ocr-amount').value, 10) || 0);
-        state.expenses.push({
-          id: 'EXP-' + state.nextExpSeq++,
-          type: inferExpenseType(cat),
-          date: document.getElementById('ocr-date').value,
-          category: cat,
-          payee: document.getElementById('ocr-payee').value.trim(),
-          amount: amt,
-          tax: document.getElementById('ocr-tax').value,
-          invoice: document.getElementById('ocr-invoice').value.trim(),
-          note: document.getElementById('ocr-note').value.trim()
-        });
-        saveStateSafe();
-        renderExpenseMenu();
-        setExpenseView('menu');
-        showToast('精算リストに追加しました（' + formatYen(amt) + '）');
-      });
-
-      // Excel・TSV・CSV出力
-      function doExportExcel() {
-        triggerDownload('FP会社指定_経費精算書_ダミー試作.xls', buildExpenseExcelHtml(), 'application/vnd.ms-excel;charset=utf-8;');
-      }
-      function doCopyTsv() {
-        copyTextSafe(buildExpenseTsv(), 'Excel貼付用（TSV）をコピーしました');
-      }
-      function doExportCsv() {
-        triggerDownload('FP会社指定_経費精算書_ダミー試作.csv', buildExpenseCsv(), 'text/csv;charset=utf-8;');
-      }
-
-      document.getElementById('btn-open-excel-preview').addEventListener('click', openExcelPreviewModal);
-      document.getElementById('btn-export-excel').addEventListener('click', doExportExcel);
-      document.getElementById('btn-copy-tsv-menu').addEventListener('click', doCopyTsv);
-      document.getElementById('btn-export-csv-menu').addEventListener('click', doExportCsv);
-
-      document.getElementById('btn-close-excel-preview-modal').addEventListener('click', function () {
+      document.getElementById('btn-close-excel-preview').addEventListener('click', function () {
         document.getElementById('excel-preview-modal-root').classList.add('hidden');
       });
       document.getElementById('excel-preview-modal-root').addEventListener('click', function (e) {
         if (e.target === this) this.classList.add('hidden');
       });
-      document.getElementById('btn-modal-export-excel').addEventListener('click', doExportExcel);
-      document.getElementById('btn-modal-copy-tsv').addEventListener('click', doCopyTsv);
-      document.getElementById('btn-modal-export-csv').addEventListener('click', doExportCsv);
-
-      // 裏側の仕組みモーダル
-      document.getElementById('btn-open-notes-modal').addEventListener('click', function () {
-        document.getElementById('notes-modal-root').classList.remove('hidden');
-      });
-      document.getElementById('btn-close-notes-modal').addEventListener('click', function () {
-        document.getElementById('notes-modal-root').classList.add('hidden');
-      });
-      document.getElementById('notes-modal-root').addEventListener('click', function (e) {
-        if (e.target === this) this.classList.add('hidden');
+      document.getElementById('btn-download-excel').addEventListener('click', function () {
+        triggerDownload(
+          'FP会社指定_経費精算書_2026年12月.xls',
+          buildExcelFileHtml(),
+          'application/vnd.ms-excel;charset=utf-8;'
+        );
       });
 
       // 初期描画
-      renderAllProfilesAndViews();
-      setExpenseView('menu');
+      applyFontSize();
+      renderHome();
+      setView('menu');
     })();
   </script>
 </body>
