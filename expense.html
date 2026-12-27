@@ -99,10 +99,23 @@
             </p>
           </div>
 
-          <!-- 要素2：今月の精算リスト（フラット行リスト） -->
+          <!-- 要素2：対象月・精算リスト（フラット行リスト） -->
           <div class="space-y-2">
-            <div class="flex items-baseline justify-between gap-2 pb-2.5 border-b border-slate-200">
-              <h2 class="text-sm font-bold text-slate-700">今月の精算リスト</h2>
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5">
+              <button id="btn-prev-month" type="button" aria-label="前の月へ"
+                class="tap-btn w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">
+                ◀
+              </button>
+              <select id="select-target-month" aria-label="対象月を選択"
+                class="flex-1 min-w-0 bg-transparent text-center text-sm font-bold text-[#0f2744] py-1 px-1 focus:outline-none cursor-pointer tabular-nums">
+              </select>
+              <button id="btn-next-month" type="button" aria-label="次の月へ"
+                class="tap-btn w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">
+                ▶
+              </button>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 pb-2 border-b border-slate-200">
+              <h2 id="expense-list-heading" class="text-sm font-bold text-slate-700">精算リスト</h2>
               <div class="text-right tabular-nums">
                 <span class="text-xs font-semibold text-slate-500 mr-1">合計</span>
                 <span id="expense-total-label" class="text-xl font-bold text-[#0f2744]">¥0</span>
@@ -208,6 +221,36 @@
               </div>
 
               <div>
+                <label for="intake-excel-category" class="block text-xs font-bold text-slate-600 mb-1">区分（エクセル科目）</label>
+                <select id="intake-excel-category"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#0f2744]">
+                  <optgroup label="【交通費】">
+                    <option value="transport:電車">電車</option>
+                    <option value="transport:バス">バス</option>
+                    <option value="transport:航空機">航空機</option>
+                  </optgroup>
+                  <optgroup label="【雑費】">
+                    <option value="misc:宿泊／宿泊＋交通費パック">宿泊／宿泊＋交通費パック</option>
+                    <option value="misc:タクシー代">タクシー代</option>
+                    <option value="misc:高速代">高速代</option>
+                    <option value="misc:ガソリン代">ガソリン代</option>
+                    <option value="misc:駐車場代">駐車場代</option>
+                    <option value="misc:レンタカー代">レンタカー代</option>
+                    <option value="misc:消耗品">消耗品</option>
+                    <option value="misc:健康診断費">健康診断費</option>
+                    <option value="misc:各種検査費用">各種検査費用</option>
+                    <option value="misc:受講費用">受講費用</option>
+                    <option value="misc:予防接種費用">予防接種費用</option>
+                    <option value="misc:その他" selected>その他</option>
+                    <option value="misc:互助会費">互助会費</option>
+                  </optgroup>
+                  <optgroup label="【食事代】">
+                    <option value="meal:食事代">食事代</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div>
                 <label for="intake-amount" class="block text-xs font-bold text-slate-600 mb-1">金額（円）</label>
                 <input id="intake-amount" type="number" min="0" step="1" required placeholder="0"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-lg font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0f2744]" />
@@ -291,7 +334,7 @@
   <!-- ================================================================ -->
   <div id="excel-preview-modal-root" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3">
     <div role="dialog" aria-modal="true" aria-labelledby="excel-preview-modal-title"
-      class="w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-5 space-y-4 max-h-[90vh] flex flex-col">
+      class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-5 space-y-3 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
         <h2 id="excel-preview-modal-title" class="text-base font-bold text-slate-900">
           会社指定 経費精算書プレビュー
@@ -302,15 +345,36 @@
         </button>
       </div>
 
+      <!-- プレビュー内でも対象月を切替可能 -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-preview-prev-month" type="button" aria-label="前の月へ"
+            class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">
+            ◀
+          </button>
+          <select id="select-preview-target-month" aria-label="出力する対象月"
+            class="bg-white border border-slate-200 rounded-lg text-sm font-bold text-[#0f2744] py-1 px-2.5 focus:outline-none cursor-pointer tabular-nums">
+          </select>
+          <button id="btn-preview-next-month" type="button" aria-label="次の月へ"
+            class="tap-btn w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">
+            ▶
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-600 leading-snug sm:text-right min-w-0">
+          <div>シート名：<strong id="excel-sheet-name-badge" class="text-[#0f2744]">12月分経費精算</strong></div>
+          <div class="truncate">保存名：<strong id="excel-filename-badge" class="text-slate-800">【経費精算】高橋健一(2026年12月分).xlsx</strong></div>
+        </div>
+      </div>
+
       <div id="excel-preview-sheet-body" class="flex-1 overflow-auto rounded-xl border border-slate-200 bg-white p-2 sm:p-3"></div>
 
       <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <p class="text-[11px] text-slate-500">
-          ※ダウンロードするファイルには税区分・小計も自動で整えて入ります。
+          ※3シート構成・罫線・印刷範囲・SUM/SUMIF計算式をそのまま出力します（勘定科目欄は空欄）。
         </p>
         <button id="btn-download-excel" type="button"
           class="tap-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0f2744] hover:bg-[#1a3a63] text-white text-sm font-bold transition cursor-pointer whitespace-nowrap">
-          📥 エクセル（.xls）をダウンロード
+          📥 会社指定エクセル（.xlsx）をダウンロード
         </button>
       </div>
     </div>
@@ -321,14 +385,36 @@
     class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-full bg-[#0f2744] text-white text-xs font-bold shadow-lg text-center">
   </div>
 
+  <script src="./expense_template_data.js"></script>
   <script>
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'fp_expense_demo_v2';
+      var STORAGE_KEY = 'fp_expense_demo_v3';
+      var MIN_YEAR = 2025;
+      var MAX_YEAR = 2028;
+      var DEFAULT_YEAR = 2026;
+      var DEFAULT_MONTH = 12;
+
+      var TRANSPORT_CATEGORIES = ['電車', 'バス', '航空機'];
+      var MISC_CATEGORIES = [
+        '宿泊／宿泊＋交通費パック',
+        'タクシー代',
+        '高速代',
+        'ガソリン代',
+        '駐車場代',
+        'レンタカー代',
+        '消耗品',
+        '健康診断費',
+        '各種検査費用',
+        '受講費用',
+        '予防接種費用',
+        'その他',
+        '互助会費'
+      ];
 
       // ================================================================
-      // 共通ヘルパー（XSS防止・数式インジェクション対策・安全保存）
+      // 共通ヘルパー（XSS防止・数式インジェクション対策・XML/ZIP生成）
       // ================================================================
       function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -345,8 +431,69 @@
         return /^[=+\-@]/.test(s) ? "'" + s : s;
       }
 
+      // XML 1.0 無効制御文字除去 + エスケープ
+      function escapeXml(value) {
+        return String(value == null ? '' : value)
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function escapeRegExp(s) {
+        return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
       function formatYen(n) {
         return '¥' + Number(n || 0).toLocaleString('ja-JP');
+      }
+
+      function daysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function clampDay(year, month, day) {
+        var maxDay = daysInMonth(year, month);
+        var d = parseInt(day, 10);
+        if (!isFinite(d) || d < 1) return 1;
+        return d > maxDay ? maxDay : d;
+      }
+
+      function makeDateStr(year, month, day) {
+        return year + '-' + pad2(month) + '-' + pad2(clampDay(year, month, day));
+      }
+
+      function parseYmd(dateStr, fallbackYear, fallbackMonth) {
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || '').trim());
+        if (!m) {
+          var fy = fallbackYear || DEFAULT_YEAR;
+          var fm = fallbackMonth || DEFAULT_MONTH;
+          return { year: fy, month: fm, day: 1 };
+        }
+        return {
+          year: parseInt(m[1], 10),
+          month: parseInt(m[2], 10),
+          day: parseInt(m[3], 10)
+        };
+      }
+
+      function formatYearMonthKey(year, month) {
+        return year + '-' + pad2(month);
+      }
+
+      function shiftYearMonth(year, month, delta) {
+        var total = year * 12 + (month - 1) + delta;
+        var ny = Math.floor(total / 12);
+        var nm = (total % 12) + 1;
+        if (ny < MIN_YEAR) return { year: MIN_YEAR, month: 1 };
+        if (ny > MAX_YEAR) return { year: MAX_YEAR, month: 12 };
+        return { year: ny, month: nm };
       }
 
       function shortDate(iso) {
@@ -354,6 +501,15 @@
         var parts = String(iso).split('-');
         if (parts.length !== 3) return String(iso);
         return parseInt(parts[1], 10) + '/' + parseInt(parts[2], 10);
+      }
+
+      function getExcelSheetName(month) {
+        return month + '月分経費精算';
+      }
+
+      function getExcelFilename(prof, year, month) {
+        var cleanName = String(prof && prof.name ? prof.name : '名前').replace(/\s+/g, '');
+        return '【経費精算】' + cleanName + '(' + year + '年' + month + '月分).xlsx';
       }
 
       function svgToDataUri(svgString) {
@@ -367,12 +523,13 @@
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(function () {
           el.classList.add('hidden');
-        }, 2800);
+        }, 3000);
       }
 
-      function triggerDownload(filename, content, mimeType) {
+      // バイナリ専用ダウンロード（BOMを付けないこと！）
+      function triggerBinaryDownload(filename, uint8Array, mimeType) {
         try {
-          var blob = new Blob(['\uFEFF' + content], { type: mimeType });
+          var blob = new Blob([uint8Array], { type: mimeType });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;
@@ -403,6 +560,8 @@
       function saveStateSafe() {
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            targetYear: state.targetYear,
+            targetMonth: state.targetMonth,
             profileIdx: state.profileIdx,
             fontLarge: state.fontLarge,
             expenses: state.expenses,
@@ -420,6 +579,137 @@
         } catch (err) {
           // ignore
         }
+      }
+
+      // ================================================================
+      // 純JS ZIP ライター（Store方式 + CRC-32 + UTF-8フラグ、外部ライブラリ不要）
+      // ================================================================
+      var CRC32_TABLE = (function () {
+        var table = new Uint32Array(256);
+        for (var i = 0; i < 256; i++) {
+          var c = i;
+          for (var j = 0; j < 8; j++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[i] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32Bytes(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) {
+          c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function utf8Encode(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return new TextEncoder().encode(str);
+        }
+        var bin = unescape(encodeURIComponent(str));
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function base64ToUint8Array(b64) {
+        var bin = atob(b64);
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function buildZipUint8Array(entries) {
+        var localParts = [];
+        var centralParts = [];
+        var offset = 0;
+        // Fixed DOS timestamp: 2026-01-01 00:00:00
+        var dosTime = 0;
+        var dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
+
+        function writeU16(view, pos, val) { view.setUint16(pos, val & 0xFFFF, true); }
+        function writeU32(view, pos, val) { view.setUint32(pos, val >>> 0, true); }
+
+        for (var i = 0; i < entries.length; i++) {
+          var nameBytes = utf8Encode(entries[i].name);
+          var dataBytes = entries[i].bytes;
+          var crc = crc32Bytes(dataBytes);
+          var size = dataBytes.length;
+
+          // Local file header (30 bytes + name)
+          var lfh = new Uint8Array(30 + nameBytes.length);
+          var lv = new DataView(lfh.buffer);
+          writeU32(lv, 0, 0x04034B50);
+          writeU16(lv, 4, 20);      // version needed
+          writeU16(lv, 6, 0x0800);  // UTF-8 filename flag
+          writeU16(lv, 8, 0);       // compression: Store
+          writeU16(lv, 10, dosTime);
+          writeU16(lv, 12, dosDate);
+          writeU32(lv, 14, crc);
+          writeU32(lv, 18, size);
+          writeU32(lv, 22, size);
+          writeU16(lv, 26, nameBytes.length);
+          writeU16(lv, 28, 0);
+          lfh.set(nameBytes, 30);
+
+          localParts.push(lfh, dataBytes);
+
+          // Central directory header (46 bytes + name)
+          var cdh = new Uint8Array(46 + nameBytes.length);
+          var cv = new DataView(cdh.buffer);
+          writeU32(cv, 0, 0x02014B50);
+          writeU16(cv, 4, 20);
+          writeU16(cv, 6, 20);
+          writeU16(cv, 8, 0x0800);
+          writeU16(cv, 10, 0);
+          writeU16(cv, 12, dosTime);
+          writeU16(cv, 14, dosDate);
+          writeU32(cv, 16, crc);
+          writeU32(cv, 20, size);
+          writeU32(cv, 24, size);
+          writeU16(cv, 28, nameBytes.length);
+          writeU16(cv, 30, 0);
+          writeU16(cv, 32, 0);
+          writeU16(cv, 34, 0);
+          writeU16(cv, 36, 0);
+          writeU32(cv, 38, 0);
+          writeU32(cv, 42, offset);
+          cdh.set(nameBytes, 46);
+
+          centralParts.push(cdh);
+          offset += lfh.length + dataBytes.length;
+        }
+
+        var centralSize = 0;
+        for (var j = 0; j < centralParts.length; j++) centralSize += centralParts[j].length;
+
+        // End of central directory (22 bytes)
+        var eocd = new Uint8Array(22);
+        var ev = new DataView(eocd.buffer);
+        writeU32(ev, 0, 0x06054B50);
+        writeU16(ev, 4, 0);
+        writeU16(ev, 6, 0);
+        writeU16(ev, 8, entries.length);
+        writeU16(ev, 10, entries.length);
+        writeU32(ev, 12, centralSize);
+        writeU32(ev, 16, offset);
+        writeU16(ev, 20, 0);
+
+        var totalLen = offset + centralSize + eocd.length;
+        var out = new Uint8Array(totalLen);
+        var p = 0;
+        for (var a = 0; a < localParts.length; a++) {
+          out.set(localParts[a], p);
+          p += localParts[a].length;
+        }
+        for (var b = 0; b < centralParts.length; b++) {
+          out.set(centralParts[b], p);
+          p += centralParts[b].length;
+        }
+        out.set(eocd, p);
+        return out;
       }
 
       // ================================================================
@@ -452,7 +742,8 @@
         }
       ];
 
-      function buildIcSvg() {
+      function buildIcSvg(year, month) {
+        var md = month + '/19';
         var svg =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 284">' +
           '<rect width="360" height="284" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>' +
@@ -464,42 +755,42 @@
           '<rect x="14" y="56" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
           '<rect x="22" y="68" width="38" height="20" rx="4" fill="#dbeafe"/>' +
           '<text x="41" y="82" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="75" font-family="sans-serif" font-size="11" fill="#64748b">12/19  08:40</text>' +
+          '<text x="70" y="75" font-family="sans-serif" font-size="11" fill="#64748b">' + escapeHtml(md) + '  08:40</text>' +
           '<text x="70" y="92" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">梅田 → なんば</text>' +
           '<text x="334" y="84" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-240</text>' +
           // 行2
           '<rect x="14" y="110" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
           '<rect x="22" y="122" width="38" height="20" rx="4" fill="#dbeafe"/>' +
           '<text x="41" y="136" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="129" font-family="sans-serif" font-size="11" fill="#64748b">12/19  09:05</text>' +
+          '<text x="70" y="129" font-family="sans-serif" font-size="11" fill="#64748b">' + escapeHtml(md) + '  09:05</text>' +
           '<text x="70" y="146" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">なんば → 近鉄奈良</text>' +
           '<text x="334" y="138" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-680</text>' +
           // 行3（私用コンビニ）
           '<rect x="14" y="164" width="332" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>' +
           '<rect x="22" y="176" width="38" height="20" rx="4" fill="#fef3c7"/>' +
           '<text x="41" y="190" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#b45309">物販</text>' +
-          '<text x="70" y="183" font-family="sans-serif" font-size="11" fill="#92400e">12/19  12:30</text>' +
+          '<text x="70" y="183" font-family="sans-serif" font-size="11" fill="#92400e">' + escapeHtml(md) + '  12:30</text>' +
           '<text x="70" y="200" font-family="sans-serif" font-size="13" font-weight="700" fill="#78350f">コンビニ（奈良店）</text>' +
           '<text x="334" y="192" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#b45309">-486</text>' +
           // 行4
           '<rect x="14" y="218" width="332" height="46" rx="8" fill="#ffffff" stroke="#e2e8f0"/>' +
           '<rect x="22" y="230" width="38" height="20" rx="4" fill="#dbeafe"/>' +
           '<text x="41" y="244" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f2744">電車</text>' +
-          '<text x="70" y="237" font-family="sans-serif" font-size="11" fill="#64748b">12/19  17:55</text>' +
+          '<text x="70" y="237" font-family="sans-serif" font-size="11" fill="#64748b">' + escapeHtml(md) + '  17:55</text>' +
           '<text x="70" y="254" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">近鉄奈良 → 梅田</text>' +
           '<text x="334" y="246" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">-920</text>' +
           '</svg>';
         return svgToDataUri(svg);
       }
 
-      function buildReceiptSvg(opts) {
+      function buildReceiptSvg(opts, dateStr) {
         var svg =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">' +
           '<rect width="320" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,3"/>' +
           '<rect x="0" y="0" width="320" height="36" rx="10" fill="' + escapeHtml(opts.headerBg) + '"/>' +
           '<rect x="0" y="20" width="320" height="16" fill="' + escapeHtml(opts.headerBg) + '"/>' +
           '<text x="160" y="23" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">' + escapeHtml(opts.title) + '</text>' +
-          '<text x="20" y="59" font-family="sans-serif" font-size="11" fill="#64748b">発行日：' + escapeHtml(opts.date) + '</text>' +
+          '<text x="20" y="59" font-family="sans-serif" font-size="11" fill="#64748b">発行日：' + escapeHtml(dateStr) + '</text>' +
           '<text x="20" y="81" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">' + escapeHtml(opts.payee) + '</text>' +
           '<line x1="20" y1="95" x2="300" y2="95" stroke="#cbd5e1" stroke-width="1"/>' +
           '<text x="20" y="129" font-family="sans-serif" font-size="12" font-weight="700" fill="#475569">金額</text>' +
@@ -512,8 +803,11 @@
       var IC_SAMPLE_ROWS = [
         {
           rowId: 'IC-1',
-          date: '2026-12-19',
+          day: 19,
           route: '梅田 → なんば',
+          routeFrom: '梅田',
+          routeTo: 'なんば',
+          purpose: '他店舗応援（電車）',
           gross: 240,
           isPrivate: false,
           defaultChecked: true,
@@ -525,8 +819,11 @@
         },
         {
           rowId: 'IC-2',
-          date: '2026-12-19',
+          day: 19,
           route: 'なんば → 近鉄奈良',
+          routeFrom: 'なんば',
+          routeTo: '近鉄奈良',
+          purpose: '他店舗応援（往路）',
           gross: 680,
           isPrivate: false,
           defaultChecked: true,
@@ -538,8 +835,11 @@
         },
         {
           rowId: 'IC-3',
-          date: '2026-12-19',
+          day: 19,
           route: 'コンビニ（奈良店）',
+          routeFrom: '',
+          routeTo: '',
+          purpose: 'コンビニ（奈良店・手動ON）',
           gross: 486,
           isPrivate: true,
           defaultChecked: false,
@@ -551,8 +851,11 @@
         },
         {
           rowId: 'IC-4',
-          date: '2026-12-19',
+          day: 19,
           route: '近鉄奈良 → 梅田',
+          routeFrom: '近鉄奈良',
+          routeTo: '梅田',
+          purpose: '他店舗応援（復路）',
           gross: 920,
           isPrivate: false,
           defaultChecked: true,
@@ -564,15 +867,18 @@
         }
       ];
 
-      // 領収書サンプル（裏側で税率・登録番号を保持）
+      // 領収書サンプル（会社指定エクセル区分を自動保持）
       var RECEIPT_SAMPLES = {
         smile: {
           title: 'FPスマイル 領収書（見本）',
           headerBg: '#b45309',
-          date: '2026-12-20',
+          day: 20,
+          section: 'misc',
+          excelCategory: 'その他',
           category: '雑費（FPスマイル用）',
-          type: 'travel_misc',
           payee: 'サンプル製菓 梅田売店（FPスマイル用）',
+          routeFrom: '',
+          routeTo: '',
           amount: 1620,
           tax: '軽減8%',
           invoice: 'T6120001055555',
@@ -582,10 +888,13 @@
         shinkansen: {
           title: 'JR新幹線 領収書（見本）',
           headerBg: '#0f2744',
-          date: '2026-12-22',
+          day: 22,
+          section: 'transport',
+          excelCategory: '電車',
           category: '出張旅費（新幹線）',
-          type: 'travel_misc',
           payee: 'JR新幹線（新大阪⇔名古屋）',
+          routeFrom: '新大阪',
+          routeTo: '名古屋',
           amount: 6680,
           tax: '10%',
           invoice: 'T9010001099999',
@@ -594,19 +903,24 @@
         }
       };
 
-      function createInitialExpenses() {
+      function createInitialExpenses(year, month) {
         return [
           {
             id: 'EXP-1',
+            section: 'transport',
+            excelCategory: '電車',
             type: 'transport',
-            date: '2026-12-14',
+            date: makeDateStr(year, month, 14),
             category: '他店舗応援・電車',
             payee: '京都ホテル応援（往復）',
+            purpose: '京都ホテル応援（往復）',
+            routeFrom: '梅田',
+            routeTo: '京都河原町',
             amount: 820,
             tax: '10%',
             invoice: '対象外(公共交通特例)',
             note: '定期境界駅（梅田）から差額計算',
-            shortNote: '定期差額'
+            shortNote: '電車・定期差額'
           }
         ];
       }
@@ -615,17 +929,27 @@
       // 状態管理
       // ================================================================
       var saved = loadStateSafe();
+      var initYear = (saved && typeof saved.targetYear === 'number' && saved.targetYear >= MIN_YEAR && saved.targetYear <= MAX_YEAR)
+        ? saved.targetYear
+        : DEFAULT_YEAR;
+      var initMonth = (saved && typeof saved.targetMonth === 'number' && saved.targetMonth >= 1 && saved.targetMonth <= 12)
+        ? saved.targetMonth
+        : DEFAULT_MONTH;
+
       var state = {
         view: 'menu', // 'menu' | 'intake'
         intakeMode: 'none', // 'none' | 'ic' | 'receipt'
+        targetYear: initYear,
+        targetMonth: initMonth,
         profileIdx: (saved && typeof saved.profileIdx === 'number' && saved.profileIdx >= 0 && saved.profileIdx < PROFILES.length)
           ? saved.profileIdx
           : 0,
         fontLarge: Boolean(saved && saved.fontLarge),
-        expenses: (saved && Array.isArray(saved.expenses)) ? saved.expenses : createInitialExpenses(),
+        expenses: (saved && Array.isArray(saved.expenses)) ? saved.expenses : createInitialExpenses(initYear, initMonth),
         nextSeq: (saved && typeof saved.nextSeq === 'number' && saved.nextSeq > 1) ? saved.nextSeq : 2,
         icChecked: {},
         pendingReceiptMeta: null,
+        activeReceiptSampleKey: null,
         photoObjectUrl: null
       };
 
@@ -633,42 +957,190 @@
         return PROFILES[state.profileIdx];
       }
 
-      function inferType(row) {
-        if (row.type === 'transport' || row.type === 'travel_misc') return row.type;
-        return row.category === '他店舗応援・電車' ? 'transport' : 'travel_misc';
+      function splitRouteFromText(text) {
+        var s = String(text || '').trim();
+        var m = /^(.+?)\s*(?:→|⇔|↔|～|~)\s*(.+?)$/.exec(s);
+        if (!m) return { from: '', to: '' };
+        return {
+          from: m[1].replace(/[（(][^）)]*$/, '').trim(),
+          to: m[2].replace(/[）)].*$/, '').trim()
+        };
       }
 
-      function computeTotals() {
-        var transportTotal = 0;
-        var travelMiscTotal = 0;
-        var tax10 = 0;
-        var tax8 = 0;
-        var taxExempt = 0;
-
-        state.expenses.forEach(function (r) {
-          var amt = Number(r.amount || 0);
-          if (inferType(r) === 'transport') transportTotal += amt;
-          else travelMiscTotal += amt;
-
-          var taxStr = String(r.tax || '');
-          var invStr = String(r.invoice || '');
-          if (taxStr === '軽減8%') {
-            tax8 += amt;
-          } else if (taxStr === '対象外' || invStr.indexOf('対象外') >= 0 || invStr.indexOf('特例') >= 0) {
-            taxExempt += amt;
+      function normalizeExpenseRecord(row) {
+        var r = row || {};
+        var section = r.section;
+        if (section !== 'transport' && section !== 'misc' && section !== 'meal') {
+          section = (r.type === 'transport' || r.category === '他店舗応援・電車') ? 'transport' : 'misc';
+        }
+        var excelCategory = r.excelCategory || '';
+        if (!excelCategory) {
+          if (section === 'transport') {
+            excelCategory = /バス/.test(String(r.payee || '') + String(r.category || '')) ? 'バス'
+              : (/航空|飛行/.test(String(r.payee || '') + String(r.category || '')) ? '航空機' : '電車');
+          } else if (section === 'meal') {
+            excelCategory = '食事代';
           } else {
-            tax10 += amt;
+            excelCategory = 'その他';
+          }
+        }
+        var routeFrom = r.routeFrom || '';
+        var routeTo = r.routeTo || '';
+        if (!routeFrom && !routeTo && section === 'transport') {
+          var split = splitRouteFromText(r.payee);
+          routeFrom = split.from;
+          routeTo = split.to;
+        }
+        var purpose = r.purpose || r.payee || '';
+        return {
+          id: r.id || '',
+          section: section,
+          excelCategory: excelCategory,
+          date: r.date || makeDateStr(state.targetYear, state.targetMonth, 1),
+          purpose: purpose,
+          routeFrom: routeFrom,
+          routeTo: routeTo,
+          amount: Math.max(0, Math.round(Number(r.amount || 0))),
+          note: r.note || r.shortNote || '',
+          shortNote: r.shortNote || ''
+        };
+      }
+
+      function computeExcelSummary() {
+        var transportRows = [];
+        var miscRows = [];
+        var mealRows = [];
+        var transportByCat = { '電車': 0, 'バス': 0, '航空機': 0 };
+        var miscByCat = {};
+        for (var i = 0; i < MISC_CATEGORIES.length; i++) miscByCat[MISC_CATEGORIES[i]] = 0;
+
+        var transportTotal = 0;
+        var miscTotal = 0;
+        var mealTotal = 0;
+
+        state.expenses.forEach(function (raw) {
+          var n = normalizeExpenseRecord(raw);
+          if (n.section === 'transport') {
+            transportRows.push(n);
+            transportTotal += n.amount;
+            if (Object.prototype.hasOwnProperty.call(transportByCat, n.excelCategory)) {
+              transportByCat[n.excelCategory] += n.amount;
+            } else {
+              transportByCat['電車'] += n.amount;
+            }
+          } else if (n.section === 'meal') {
+            mealRows.push(n);
+            mealTotal += n.amount;
+          } else {
+            miscRows.push(n);
+            miscTotal += n.amount;
+            if (Object.prototype.hasOwnProperty.call(miscByCat, n.excelCategory)) {
+              miscByCat[n.excelCategory] += n.amount;
+            } else {
+              miscByCat['その他'] += n.amount;
+            }
           }
         });
 
         return {
+          transportRows: transportRows,
+          miscRows: miscRows,
+          mealRows: mealRows,
+          transportByCat: transportByCat,
+          miscByCat: miscByCat,
           transportTotal: transportTotal,
-          travelMiscTotal: travelMiscTotal,
-          grandTotal: transportTotal + travelMiscTotal,
-          tax10: tax10,
-          tax8: tax8,
-          taxExempt: taxExempt
+          miscTotal: miscTotal,
+          mealTotal: mealTotal,
+          grandTotal: transportTotal + miscTotal + mealTotal
         };
+      }
+
+      // ================================================================
+      // 対象年月セレクタ & 一括切替
+      // ================================================================
+      function populateMonthSelect(selectEl) {
+        if (!selectEl || selectEl.options.length > 0) return;
+        var opts = [];
+        for (var y = MIN_YEAR; y <= MAX_YEAR; y++) {
+          for (var m = 1; m <= 12; m++) {
+            var val = formatYearMonthKey(y, m);
+            opts.push('<option value="' + val + '">' + y + '年' + m + '月分</option>');
+          }
+        }
+        selectEl.innerHTML = opts.join('');
+      }
+
+      function syncMonthControls() {
+        var key = formatYearMonthKey(state.targetYear, state.targetMonth);
+        var s1 = document.getElementById('select-target-month');
+        var s2 = document.getElementById('select-preview-target-month');
+        if (s1) s1.value = key;
+        if (s2) s2.value = key;
+
+        var heading = document.getElementById('expense-list-heading');
+        if (heading) heading.textContent = state.targetMonth + '月分の精算リスト';
+
+        var prof = getProfile();
+        var sheetBadge = document.getElementById('excel-sheet-name-badge');
+        var fileBadge = document.getElementById('excel-filename-badge');
+        if (sheetBadge) sheetBadge.textContent = getExcelSheetName(state.targetMonth);
+        if (fileBadge) fileBadge.textContent = getExcelFilename(prof, state.targetYear, state.targetMonth);
+
+        var atMin = (state.targetYear === MIN_YEAR && state.targetMonth === 1);
+        var atMax = (state.targetYear === MAX_YEAR && state.targetMonth === 12);
+        ['btn-prev-month', 'btn-preview-prev-month'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) { b.disabled = atMin; b.classList.toggle('opacity-40', atMin); }
+        });
+        ['btn-next-month', 'btn-preview-next-month'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) { b.disabled = atMax; b.classList.toggle('opacity-40', atMax); }
+        });
+      }
+
+      function setTargetYearMonth(year, month, silent) {
+        var ny = Math.min(MAX_YEAR, Math.max(MIN_YEAR, parseInt(year, 10) || DEFAULT_YEAR));
+        var nm = Math.min(12, Math.max(1, parseInt(month, 10) || DEFAULT_MONTH));
+        if (ny === state.targetYear && nm === state.targetMonth) return;
+
+        state.targetYear = ny;
+        state.targetMonth = nm;
+
+        // すべての明細日付を対象年月へ一括変更（存在しない日は月末日へ自動丸め）
+        state.expenses = state.expenses.map(function (row) {
+          var p = parseYmd(row.date, ny, nm);
+          return Object.assign({}, row, {
+            date: makeDateStr(ny, nm, p.day)
+          });
+        });
+
+        saveStateSafe();
+        syncMonthControls();
+        renderHome();
+
+        if (state.intakeMode === 'ic') {
+          document.getElementById('intake-ic-preview-img').src = buildIcSvg(ny, nm);
+          renderIcList();
+        } else if (state.intakeMode === 'receipt') {
+          var dateInput = document.getElementById('intake-date');
+          var curP = parseYmd(dateInput.value, ny, nm);
+          var nextDateStr = makeDateStr(ny, nm, curP.day);
+          dateInput.value = nextDateStr;
+          if (state.activeReceiptSampleKey && RECEIPT_SAMPLES[state.activeReceiptSampleKey]) {
+            document.getElementById('intake-receipt-preview-img').src = buildReceiptSvg(
+              RECEIPT_SAMPLES[state.activeReceiptSampleKey],
+              nextDateStr
+            );
+          }
+        }
+
+        if (!document.getElementById('excel-preview-modal-root').classList.contains('hidden')) {
+          renderExcelPreview();
+        }
+
+        if (!silent) {
+          showToast('対象月を ' + ny + '年' + nm + '月分 に切り替えました');
+        }
       }
 
       // ================================================================
@@ -693,9 +1165,10 @@
       function renderHome() {
         var prof = getProfile();
         document.getElementById('phone-user-label').textContent = prof.name;
+        syncMonthControls();
 
-        var totals = computeTotals();
-        document.getElementById('expense-total-label').textContent = formatYen(totals.grandTotal);
+        var summary = computeExcelSummary();
+        document.getElementById('expense-total-label').textContent = formatYen(summary.grandTotal);
 
         var listEl = document.getElementById('expense-simple-list');
         if (state.expenses.length === 0) {
@@ -703,26 +1176,27 @@
           return;
         }
 
-        listEl.innerHTML = state.expenses.map(function (row) {
-          var isZero = Number(row.amount || 0) === 0;
-          var noteText = row.shortNote || '';
+        listEl.innerHTML = state.expenses.map(function (raw) {
+          var n = normalizeExpenseRecord(raw);
+          var isZero = n.amount === 0;
+          var sub = n.shortNote || n.excelCategory;
           return (
             '<div class="py-3 flex items-center gap-3">' +
               '<span class="text-xs font-semibold text-slate-400 tabular-nums w-10 shrink-0">' +
-                escapeHtml(shortDate(row.date)) +
+                escapeHtml(shortDate(n.date)) +
               '</span>' +
               '<div class="min-w-0 flex-1">' +
                 '<div class="text-sm font-bold text-slate-900 truncate">' +
-                  escapeHtml(row.payee) +
+                  escapeHtml(raw.payee || n.purpose) +
                 '</div>' +
-                (noteText
-                  ? '<div class="text-[11px] text-slate-500 mt-0.5 truncate">' + escapeHtml(noteText) + '</div>'
+                (sub
+                  ? '<div class="text-[11px] text-slate-500 mt-0.5 truncate">' + escapeHtml(sub) + '</div>'
                   : '') +
               '</div>' +
               '<span class="text-sm font-bold tabular-nums shrink-0 ' + (isZero ? 'text-[#15803d]' : 'text-slate-900') + '">' +
-                (isZero ? '¥0' : formatYen(row.amount)) +
+                (isZero ? '¥0' : formatYen(n.amount)) +
               '</span>' +
-              '<button type="button" data-del-id="' + escapeHtml(row.id) + '" aria-label="削除" ' +
+              '<button type="button" data-del-id="' + escapeHtml(raw.id) + '" aria-label="削除" ' +
                 'class="tap-btn w-7 h-7 rounded-full text-slate-400 hover:text-[#b91c1c] hover:bg-red-50 flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer">' +
                 '✕' +
               '</button>' +
@@ -780,11 +1254,12 @@
       }
 
       function openIcSample() {
+        state.activeReceiptSampleKey = null;
         state.icChecked = {};
         IC_SAMPLE_ROWS.forEach(function (r) {
           state.icChecked[r.rowId] = r.defaultChecked;
         });
-        document.getElementById('intake-ic-preview-img').src = buildIcSvg();
+        document.getElementById('intake-ic-preview-img').src = buildIcSvg(state.targetYear, state.targetMonth);
         setIntakeMode('ic');
         renderIcList();
         showToast('交通系IC履歴を読み取りました（私用は自動OFF）');
@@ -803,6 +1278,7 @@
           var rec = r.reconcile[prof.id];
           var isChecked = Boolean(state.icChecked[r.rowId]);
           if (isChecked) checkedCount += 1;
+          var dateStr = makeDateStr(state.targetYear, state.targetMonth, r.day);
 
           var badgeCls = 'text-slate-600 bg-slate-100';
           if (rec.badgeKind === 'private') badgeCls = 'text-amber-800 bg-amber-100';
@@ -815,7 +1291,7 @@
                 'class="w-4 h-4 accent-[#0f2744] shrink-0 cursor-pointer" />' +
               '<div class="min-w-0 flex-1">' +
                 '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="text-[11px] font-semibold text-slate-400 tabular-nums">' + escapeHtml(shortDate(r.date)) + '</span>' +
+                  '<span class="text-[11px] font-semibold text-slate-400 tabular-nums">' + escapeHtml(shortDate(dateStr)) + '</span>' +
                   '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ' + badgeCls + '">' + escapeHtml(rec.badge) + '</span>' +
                 '</div>' +
                 '<div class="text-sm font-bold text-slate-900 mt-0.5 truncate">' + escapeHtml(r.route) + '</div>' +
@@ -851,9 +1327,14 @@
         if (!s) return;
         clearObjectUrl(state.photoObjectUrl);
         state.photoObjectUrl = null;
+        state.activeReceiptSampleKey = key;
 
+        var dateStr = makeDateStr(state.targetYear, state.targetMonth, s.day);
         state.pendingReceiptMeta = {
-          type: s.type,
+          section: s.section,
+          excelCategory: s.excelCategory,
+          routeFrom: s.routeFrom || '',
+          routeTo: s.routeTo || '',
           category: s.category,
           tax: s.tax,
           invoice: s.invoice,
@@ -861,10 +1342,11 @@
           shortNote: s.shortNote
         };
 
-        document.getElementById('intake-receipt-preview-img').src = buildReceiptSvg(s);
+        document.getElementById('intake-receipt-preview-img').src = buildReceiptSvg(s, dateStr);
         document.getElementById('intake-receipt-photo-note').classList.add('hidden');
-        document.getElementById('intake-date').value = s.date;
+        document.getElementById('intake-date').value = dateStr;
         document.getElementById('intake-payee').value = s.payee;
+        document.getElementById('intake-excel-category').value = s.section + ':' + s.excelCategory;
         document.getElementById('intake-amount').value = String(s.amount);
         setIntakeMode('receipt');
         showToast('領収書を読み取りました');
@@ -873,9 +1355,14 @@
       function openUserPhoto(file) {
         clearObjectUrl(state.photoObjectUrl);
         state.photoObjectUrl = URL.createObjectURL(file);
+        state.activeReceiptSampleKey = null;
 
+        var dateStr = makeDateStr(state.targetYear, state.targetMonth, 25);
         state.pendingReceiptMeta = {
-          type: 'travel_misc',
+          section: 'misc',
+          excelCategory: 'その他',
+          routeFrom: '',
+          routeTo: '',
           category: 'その他業務経費',
           tax: '10%',
           invoice: '要確認',
@@ -885,154 +1372,362 @@
 
         document.getElementById('intake-receipt-preview-img').src = state.photoObjectUrl;
         document.getElementById('intake-receipt-photo-note').classList.remove('hidden');
-        document.getElementById('intake-date').value = '2026-12-25';
+        document.getElementById('intake-date').value = dateStr;
         document.getElementById('intake-payee').value = '';
+        document.getElementById('intake-excel-category').value = 'misc:その他';
         document.getElementById('intake-amount').value = '';
         setIntakeMode('receipt');
         showToast('写真を選びました。内容と金額を入力してください');
       }
 
       // ================================================================
-      // 会社指定エクセル書式（プレビュー表示・.xls出力）
+      // 会社指定 .xlsx XML パッチャー（罫線・書式・SUM/SUMIF数式を完全維持）
+      // ================================================================
+      function replaceCellTag(xml, ref, builder) {
+        // [^>/]* を徹底し、自己閉じ <c .../> が後続セルを飲み込むのを防ぐ
+        var re = new RegExp('<c\\b([^>/]*\\br="' + escapeRegExp(ref) + '"[^>/]*)(?:\\/>|>[^<]*(?:<(?!\\/c>)[^<]*)*<\\/c>)');
+        var m = re.exec(xml);
+        if (!m) return xml;
+        var sMatch = /\bs="([^"]+)"/.exec(m[1]);
+        var sAttr = sMatch ? (' s="' + sMatch[1] + '"') : '';
+        var nextTag = builder(sAttr, m[0]);
+        return xml.slice(0, m.index) + nextTag + xml.slice(m.index + m[0].length);
+      }
+
+      function setXmlStringCell(xml, ref, rawValue) {
+        var str = String(rawValue == null ? '' : rawValue);
+        if (!str) return xml;
+        var safe = escapeXml(sanitizeCell(str));
+        return replaceCellTag(xml, ref, function (sAttr) {
+          return '<c r="' + ref + '"' + sAttr + ' t="inlineStr"><is><t>' + safe + '</t></is></c>';
+        });
+      }
+
+      function setXmlNumberCell(xml, ref, numValue) {
+        var n = Math.round(Number(numValue || 0));
+        if (!isFinite(n)) n = 0;
+        return replaceCellTag(xml, ref, function (sAttr) {
+          return '<c r="' + ref + '"' + sAttr + '><v>' + n + '</v></c>';
+        });
+      }
+
+      function setXmlFormulaCachedValue(xml, ref, numValue) {
+        var n = Math.round(Number(numValue || 0));
+        if (!isFinite(n)) n = 0;
+        var re = new RegExp('(<c\\b[^>/]*\\br="' + escapeRegExp(ref) + '"[^>/]*>)([\\s\\S]*?)(<\\/c>)');
+        var m = re.exec(xml);
+        if (!m) return xml;
+        var inner = m[2];
+        if (inner.indexOf('<v>') >= 0) {
+          inner = inner.replace(/<v>[^<]*<\/v>/, '<v>' + n + '</v>');
+        } else if (inner.indexOf('<v/>') >= 0) {
+          inner = inner.replace('<v/>', '<v>' + n + '</v>');
+        } else {
+          inner += '<v>' + n + '</v>';
+        }
+        return xml.slice(0, m.index) + m[1] + inner + m[3] + xml.slice(m.index + m[0].length);
+      }
+
+      function patchSheet3Xml(templateXml, payload) {
+        var xml = templateXml;
+        var year = payload.year;
+        var month = payload.month;
+        var lastDay = daysInMonth(year, month);
+        var prof = payload.profile;
+        var summary = payload.summary;
+
+        // ヘッダー（所属・氏名・申請日＝対象年月の末日）
+        xml = setXmlStringCell(xml, 'C3', prof.branch || '');
+        xml = setXmlStringCell(xml, 'J3', prof.name || '');
+        xml = setXmlNumberCell(xml, 'Z3', year);
+        xml = setXmlNumberCell(xml, 'AC3', month);
+        xml = setXmlNumberCell(xml, 'AE3', lastDay);
+
+        // 【交通費】最大20行（行7〜26）
+        var tRows = summary.transportRows.slice(0, 20);
+        for (var i = 0; i < tRows.length; i++) {
+          var r = 7 + i;
+          var item = tRows[i];
+          var d = parseYmd(item.date, year, month);
+          xml = setXmlNumberCell(xml, 'B' + r, d.month);
+          xml = setXmlNumberCell(xml, 'D' + r, d.day);
+          xml = setXmlStringCell(xml, 'F' + r, item.purpose);
+          xml = setXmlStringCell(xml, 'K' + r, item.excelCategory);
+          if (item.routeFrom) xml = setXmlStringCell(xml, 'O' + r, item.routeFrom);
+          if (item.routeTo) xml = setXmlStringCell(xml, 'R' + r, item.routeTo);
+          xml = setXmlNumberCell(xml, 'T' + r, item.amount);
+        }
+
+        // 【雑費】最大15行（行30〜44）
+        var mRows = summary.miscRows.slice(0, 15);
+        for (var j = 0; j < mRows.length; j++) {
+          var mr = 30 + j;
+          var mItem = mRows[j];
+          var md = parseYmd(mItem.date, year, month);
+          xml = setXmlNumberCell(xml, 'B' + mr, md.month);
+          xml = setXmlNumberCell(xml, 'D' + mr, md.day);
+          xml = setXmlStringCell(xml, 'F' + mr, mItem.purpose);
+          xml = setXmlStringCell(xml, 'K' + mr, mItem.excelCategory);
+          if (mItem.routeFrom) xml = setXmlStringCell(xml, 'O' + mr, mItem.routeFrom);
+          if (mItem.routeTo) xml = setXmlStringCell(xml, 'R' + mr, mItem.routeTo);
+          xml = setXmlNumberCell(xml, 'T' + mr, mItem.amount);
+        }
+
+        // 【食事代】最大5件（開始行 47, 51, 55, 59, 63）
+        var mealRows = summary.mealRows.slice(0, 5);
+        for (var k = 0; k < mealRows.length; k++) {
+          var sr = 47 + k * 4;
+          var mealItem = mealRows[k];
+          var mealD = parseYmd(mealItem.date, year, month);
+          xml = setXmlNumberCell(xml, 'B' + sr, mealD.month);
+          xml = setXmlNumberCell(xml, 'D' + sr, mealD.day);
+          xml = setXmlStringCell(xml, 'F' + (sr + 1), mealItem.purpose);
+          if (mealItem.note) xml = setXmlStringCell(xml, 'S' + (sr + 1), mealItem.note);
+          xml = setXmlNumberCell(xml, 'T' + (sr + 3), mealItem.amount);
+        }
+
+        // 計算式キャッシュ値を最新化（<f>タグ自体は1文字も変更しない）
+        // ※行上限超過時でもキャッシュ値が実際の出力行合計と一致するように再集計
+        var tCatOut = { '電車': 0, 'バス': 0, '航空機': 0 };
+        var tOutTotal = 0;
+        tRows.forEach(function (it) {
+          tOutTotal += it.amount;
+          tCatOut[it.excelCategory] = (tCatOut[it.excelCategory] || 0) + it.amount;
+        });
+        xml = setXmlFormulaCachedValue(xml, 'AF7', tCatOut['電車'] || 0);
+        xml = setXmlFormulaCachedValue(xml, 'AF8', tCatOut['バス'] || 0);
+        xml = setXmlFormulaCachedValue(xml, 'AF9', tCatOut['航空機'] || 0);
+        xml = setXmlFormulaCachedValue(xml, 'T27', tOutTotal);
+        xml = setXmlFormulaCachedValue(xml, 'AF27', tOutTotal);
+
+        var mCatOut = {};
+        var mOutTotal = 0;
+        mRows.forEach(function (it) {
+          mOutTotal += it.amount;
+          mCatOut[it.excelCategory] = (mCatOut[it.excelCategory] || 0) + it.amount;
+        });
+        for (var ci = 0; ci < MISC_CATEGORIES.length; ci++) {
+          var catName = MISC_CATEGORIES[ci];
+          xml = setXmlFormulaCachedValue(xml, 'AF' + (30 + ci), mCatOut[catName] || 0);
+        }
+        xml = setXmlFormulaCachedValue(xml, 'T45', mOutTotal);
+        xml = setXmlFormulaCachedValue(xml, 'AF45', mOutTotal);
+
+        var mealOutTotal = 0;
+        mealRows.forEach(function (it) { mealOutTotal += it.amount; });
+        xml = setXmlFormulaCachedValue(xml, 'T67', mealOutTotal);
+
+        var grandOut = tOutTotal + mOutTotal + mealOutTotal;
+        xml = setXmlFormulaCachedValue(xml, 'D69', grandOut);
+
+        return {
+          xml: xml,
+          overflow: (
+            summary.transportRows.length > 20 ||
+            summary.miscRows.length > 15 ||
+            summary.mealRows.length > 5
+          )
+        };
+      }
+
+      function buildCompanyXlsxBytes() {
+        var tpl = window.FP_EXPENSE_XLSX_TEMPLATE;
+        if (!tpl || !tpl.textFiles) {
+          throw new Error('会社指定エクセルのテンプレートが見つかりません');
+        }
+        var prof = getProfile();
+        var year = state.targetYear;
+        var month = state.targetMonth;
+        var sheetName = getExcelSheetName(month);
+        var summary = computeExcelSummary();
+
+        var patched = patchSheet3Xml(tpl.textFiles['xl/worksheets/sheet3.xml'], {
+          year: year,
+          month: month,
+          profile: prof,
+          summary: summary
+        });
+
+        var entries = [];
+        var textNames = Object.keys(tpl.textFiles);
+        for (var i = 0; i < textNames.length; i++) {
+          var name = textNames[i];
+          var content = tpl.textFiles[name];
+          if (name === 'xl/workbook.xml' || name === 'docProps/app.xml') {
+            content = content.split('__SHEET_NAME__').join(escapeXml(sheetName));
+          } else if (name === 'xl/worksheets/sheet3.xml') {
+            content = patched.xml;
+          }
+          entries.push({ name: name, bytes: utf8Encode(content) });
+        }
+
+        var binFiles = tpl.binaryFiles || {};
+        var binNames = Object.keys(binFiles);
+        for (var j = 0; j < binNames.length; j++) {
+          var bname = binNames[j];
+          entries.push({ name: bname, bytes: base64ToUint8Array(binFiles[bname]) });
+        }
+
+        return {
+          bytes: buildZipUint8Array(entries),
+          filename: getExcelFilename(prof, year, month),
+          overflow: patched.overflow
+        };
+      }
+
+      // ================================================================
+      // 会社指定エクセル書式プレビュー表示
       // ================================================================
       function buildPreviewTableHtml() {
         var prof = getProfile();
-        var totals = computeTotals();
+        var summary = computeExcelSummary();
+        var lastDay = daysInMonth(state.targetYear, state.targetMonth);
 
-        var rowsHtml = state.expenses.length === 0
-          ? '<tr><td colspan="4" style="text-align:center;color:#64748b;">明細はありません</td></tr>'
-          : state.expenses.map(function (r) {
-              return '<tr>' +
-                '<td style="white-space:nowrap;">' + escapeHtml(shortDate(r.date)) + '</td>' +
-                '<td>' + escapeHtml(r.payee) + '</td>' +
-                '<td style="color:#475569;">' + escapeHtml(r.shortNote || r.note || '') + '</td>' +
-                '<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;">' + escapeHtml(formatYen(r.amount)) + '</td>' +
-              '</tr>';
-            }).join('');
+        function renderRows(rows, emptyMsg, maxRows) {
+          var limited = rows.slice(0, maxRows);
+          if (limited.length === 0) {
+            return '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">' + escapeHtml(emptyMsg) + '</td></tr>';
+          }
+          return limited.map(function (r, idx) {
+            var d = parseYmd(r.date, state.targetYear, state.targetMonth);
+            var routeText = (r.routeFrom || r.routeTo)
+              ? (r.routeFrom + ' ～ ' + r.routeTo)
+              : '—';
+            return '<tr>' +
+              '<td style="text-align:center;color:#64748b;width:28px;">' + (idx + 1) + '</td>' +
+              '<td style="white-space:nowrap;text-align:center;">' + d.month + '月' + d.day + '日</td>' +
+              '<td>' + escapeHtml(r.purpose) + '</td>' +
+              '<td style="white-space:nowrap;">' + escapeHtml(r.excelCategory) + '</td>' +
+              '<td style="white-space:nowrap;color:#475569;">' + escapeHtml(routeText) + '</td>' +
+              '<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;">' + escapeHtml(formatYen(r.amount)) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        var tCatLine = '電車 ' + formatYen(summary.transportByCat['電車']) +
+          ' ／ バス ' + formatYen(summary.transportByCat['バス']) +
+          ' ／ 航空機 ' + formatYen(summary.transportByCat['航空機']);
+
+        var miscActiveCats = MISC_CATEGORIES.filter(function (c) {
+          return (summary.miscByCat[c] || 0) > 0;
+        }).map(function (c) {
+          return c + ' ' + formatYen(summary.miscByCat[c]);
+        });
+        var mCatLine = miscActiveCats.length > 0 ? miscActiveCats.join(' ／ ') : '（科目別小計：該当なし）';
+
+        var mealBlockHtml = summary.mealRows.length > 0
+          ? (
+            '<tr><td colspan="6" style="background:#f8fafc;color:#0f2744;font-weight:700;">【食事代】※計上項目（飲食代）</td></tr>' +
+            renderRows(summary.mealRows, '明細なし', 5) +
+            '<tr><th colspan="5" style="text-align:right;background:#f8fafc;">食事代 小計</th>' +
+              '<td style="text-align:right;font-weight:700;background:#f8fafc;font-variant-numeric:tabular-nums;">' + escapeHtml(formatYen(summary.mealTotal)) + '</td></tr>'
+          )
+          : '';
 
         return (
-          '<table class="sheet-table w-full border-collapse text-xs min-w-[460px]">' +
+          '<table class="sheet-table w-full border-collapse text-xs min-w-[600px]">' +
             '<tr>' +
-              '<td colspan="4" style="background:#0f2744;color:#ffffff;font-weight:700;font-size:14px;padding:10px 12px;border-color:#0f2744;">' +
-                '会社指定 経費精算書（2026年12月度）' +
+              '<td colspan="6" style="background:#0f2744;color:#ffffff;font-weight:700;font-size:15px;text-align:center;padding:10px 12px;border-color:#0f2744;letter-spacing:0.3em;">' +
+                '経　費　精　算　書' +
               '</td>' +
             '</tr>' +
             '<tr>' +
-              '<th>申請者</th>' +
-              '<td>' + escapeHtml(prof.name) + '（' + escapeHtml(prof.branch) + '）</td>' +
-              '<th>定期区間</th>' +
-              '<td>' + escapeHtml(prof.passShort) + '</td>' +
+              '<th colspan="1">所属</th>' +
+              '<td colspan="1" style="white-space:nowrap;">' + escapeHtml(prof.branch) + '</td>' +
+              '<th>氏名</th>' +
+              '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(prof.name) + '</td>' +
+              '<th style="white-space:nowrap;">申請日</th>' +
+              '<td style="white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;">' +
+                state.targetYear + '年' + state.targetMonth + '月' + lastDay + '日' +
+              '</td>' +
             '</tr>' +
+            '<tr><td colspan="6" style="background:#e0ecff;color:#0f2744;font-weight:700;">【交通費】※計上項目（電車、バス、航空機）</td></tr>' +
             '<tr>' +
-              '<th>日付</th>' +
-              '<th>内容・区間</th>' +
-              '<th>メモ</th>' +
+              '<th style="text-align:center;">No</th>' +
+              '<th style="text-align:center;">日付</th>' +
+              '<th>行き先（目的）</th>' +
+              '<th>科目</th>' +
+              '<th>利用区間</th>' +
               '<th style="text-align:right;">金額</th>' +
             '</tr>' +
-            rowsHtml +
+            renderRows(summary.transportRows, '交通費の明細はありません', 20) +
             '<tr>' +
-              '<th colspan="3" style="text-align:right;background:#f8fafc;">合計金額</th>' +
-              '<td style="text-align:right;font-weight:700;font-size:14px;color:#0f2744;background:#f8fafc;white-space:nowrap;font-variant-numeric:tabular-nums;">' +
-                escapeHtml(formatYen(totals.grandTotal)) +
+              '<td colspan="4" style="font-size:11px;color:#475569;background:#f8fafc;">科目別小計：' + escapeHtml(tCatLine) + '</td>' +
+              '<th style="text-align:right;background:#f8fafc;">小計</th>' +
+              '<td style="text-align:right;font-weight:700;background:#f8fafc;font-variant-numeric:tabular-nums;">' + escapeHtml(formatYen(summary.transportTotal)) + '</td>' +
+            '</tr>' +
+            '<tr><td colspan="6" style="background:#fef3c7;color:#92400e;font-weight:700;">【雑費】※計上項目（交通費・食事代以外）</td></tr>' +
+            '<tr>' +
+              '<th style="text-align:center;">No</th>' +
+              '<th style="text-align:center;">日付</th>' +
+              '<th>行き先（目的）</th>' +
+              '<th>科目</th>' +
+              '<th>利用区間</th>' +
+              '<th style="text-align:right;">金額</th>' +
+            '</tr>' +
+            renderRows(summary.miscRows, '雑費の明細はありません', 15) +
+            '<tr>' +
+              '<td colspan="4" style="font-size:11px;color:#475569;background:#f8fafc;">' + escapeHtml(mCatLine) + '</td>' +
+              '<th style="text-align:right;background:#f8fafc;">小計</th>' +
+              '<td style="text-align:right;font-weight:700;background:#f8fafc;font-variant-numeric:tabular-nums;">' + escapeHtml(formatYen(summary.miscTotal)) + '</td>' +
+            '</tr>' +
+            mealBlockHtml +
+            '<tr>' +
+              '<th colspan="3" style="text-align:right;background:#f1f5f9;font-size:13px;">精算金額合計</th>' +
+              '<td colspan="3" style="text-align:right;font-weight:700;font-size:16px;color:#0f2744;background:#f1f5f9;font-variant-numeric:tabular-nums;">' +
+                escapeHtml(formatYen(summary.grandTotal)) +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td colspan="6" style="font-size:10px;color:#64748b;background:#ffffff;border-bottom:none;">' +
+                '＊承認欄：役員 ／ 部門長 ／ 出納者 ／ 経理　　＊申請時、「勘定科目」欄は空欄　　＊承認後、別途A4用紙に領収書貼付し原本提出' +
               '</td>' +
             '</tr>' +
           '</table>'
         );
       }
 
-      // ダウンロード用 .xls（税率・適格登録番号・小計・数式無害化を裏側で正確に出力）
-      function buildExcelFileHtml() {
-        var prof = getProfile();
-        var totals = computeTotals();
-        var transportRows = state.expenses.filter(function (r) { return inferType(r) === 'transport'; });
-        var travelMiscRows = state.expenses.filter(function (r) { return inferType(r) === 'travel_misc'; });
-
-        function td(style) {
-          return ' style="border:1px solid #94a3b8;padding:6px 8px;' + (style || '') + '"';
-        }
-        function th(style) {
-          return ' style="border:1px solid #94a3b8;padding:6px 8px;background:#e2e8f0;font-weight:bold;' + (style || '') + '"';
-        }
-        function renderGroupRows(rows, emptyMsg) {
-          if (rows.length === 0) {
-            return '<tr><td colspan="7"' + td('text-align:center;color:#64748b;') + '>' + escapeHtml(emptyMsg) + '</td></tr>';
-          }
-          return rows.map(function (r) {
-            return '<tr>' +
-              '<td' + td('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.date)) + '</td>' +
-              '<td' + td('white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.category || '')) + '</td>' +
-              '<td' + td('') + '>' + escapeHtml(sanitizeCell(r.payee || '')) + '</td>' +
-              '<td' + td('') + '>' + escapeHtml(sanitizeCell(r.note || r.shortNote || '')) + '</td>' +
-              '<td' + td('text-align:center;white-space:nowrap;') + '>' + escapeHtml(sanitizeCell(r.tax || '')) + '</td>' +
-              '<td' + td("white-space:nowrap;mso-number-format:'@';") + '>' + escapeHtml(sanitizeCell(r.invoice || '')) + '</td>' +
-              '<td' + td("text-align:right;white-space:nowrap;mso-number-format:'#,##0';") + '>' + Number(r.amount || 0) + '</td>' +
-            '</tr>';
-          }).join('');
-        }
-
-        return (
-          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
-          '<head><meta charset="UTF-8" /></head><body>' +
-          '<table style="border-collapse:collapse;font-family:\'Yu Gothic\',sans-serif;font-size:12px;width:100%;">' +
-            '<tr><td colspan="7"' + td('background:#0f2744;color:#ffffff;font-weight:bold;font-size:15px;padding:10px 12px;') + '>' +
-              'FP 会社指定 経費精算書（ダミー様式）' +
-            '</td></tr>' +
-            '<tr>' +
-              '<th' + th() + '>申請月</th><td' + td() + '>2026年12月度</td>' +
-              '<th' + th() + '>所属</th><td' + td() + '>' + escapeHtml(sanitizeCell(prof.branch)) + '</td>' +
-              '<th' + th() + '>申請者名</th><td colspan="2"' + td('font-weight:bold;') + '>' + escapeHtml(sanitizeCell(prof.name)) + '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<th' + th() + '>定期区間</th><td colspan="3"' + td() + '>' + escapeHtml(sanitizeCell(prof.passShort)) + '</td>' +
-              '<th' + th() + '>様式区分</th><td colspan="2"' + td() + '>試作プレビュー（全データ架空）</td>' +
-            '</tr>' +
-            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
-            '<tr><td colspan="7"' + td('background:#dbeafe;color:#0f2744;font-weight:bold;') + '>【1】交通費・応援移動明細</td></tr>' +
-            '<tr>' +
-              '<th' + th() + '>日付</th><th' + th() + '>区分</th><th' + th() + '>区間・支払先</th>' +
-              '<th' + th() + '>定期控除メモ・備考</th><th' + th('text-align:center;') + '>税率</th>' +
-              '<th' + th() + '>適格登録番号</th><th' + th('text-align:right;') + '>金額(円)</th>' +
-            '</tr>' +
-            renderGroupRows(transportRows, '交通費の明細はありません') +
-            '<tr><td colspan="6"' + td('text-align:right;font-weight:bold;background:#f8fafc;') + '>交通費 小計</td>' +
-              '<td' + td("text-align:right;font-weight:bold;background:#f8fafc;mso-number-format:'#,##0';") + '>' + totals.transportTotal + '</td></tr>' +
-            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
-            '<tr><td colspan="7"' + td('background:#fef3c7;color:#92400e;font-weight:bold;') + '>【2】旅費・雑費（FPスマイル等）明細</td></tr>' +
-            '<tr>' +
-              '<th' + th() + '>日付</th><th' + th() + '>区分</th><th' + th() + '>支払先・内容</th>' +
-              '<th' + th() + '>備考</th><th' + th('text-align:center;') + '>税率</th>' +
-              '<th' + th() + '>適格登録番号</th><th' + th('text-align:right;') + '>金額(円)</th>' +
-            '</tr>' +
-            renderGroupRows(travelMiscRows, '旅費・雑費の明細はありません') +
-            '<tr><td colspan="6"' + td('text-align:right;font-weight:bold;background:#f8fafc;') + '>旅費・雑費 小計</td>' +
-              '<td' + td("text-align:right;font-weight:bold;background:#f8fafc;mso-number-format:'#,##0';") + '>' + totals.travelMiscTotal + '</td></tr>' +
-            '<tr><td colspan="7" style="border:none;padding:6px;"></td></tr>' +
-            '<tr>' +
-              '<th colspan="2"' + th() + '>税率別集計</th>' +
-              '<th' + th('text-align:right;') + '>10%対象</th>' +
-              '<td' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.tax10 + '</td>' +
-              '<th' + th('text-align:right;') + '>軽減8%対象</th>' +
-              '<td colspan="2"' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.tax8 + '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<td colspan="2"' + td('background:#f8fafc;color:#475569;font-size:11px;') + '>※公共交通特例含む</td>' +
-              '<th' + th('text-align:right;') + '>非課税/特例</th>' +
-              '<td' + td("text-align:right;mso-number-format:'#,##0';") + '>' + totals.taxExempt + '</td>' +
-              '<th colspan="2"' + td('background:#0f2744;color:#ffffff;font-weight:bold;text-align:right;border:1px solid #0f2744;padding:8px;') + '>総合計（精算額）</th>' +
-              '<td' + td("background:#0f2744;color:#ffffff;font-weight:bold;font-size:14px;text-align:right;border:1px solid #0f2744;padding:8px;mso-number-format:'#,##0';") + '>' + totals.grandTotal + '</td>' +
-            '</tr>' +
-          '</table>' +
-          '</body></html>'
-        );
-      }
-
       function renderExcelPreview() {
+        syncMonthControls();
         document.getElementById('excel-preview-sheet-body').innerHTML = buildPreviewTableHtml();
       }
 
       // ================================================================
       // イベント設定
       // ================================================================
+      // 対象月切替コントロール（ホーム・プレビュー連動）
+      populateMonthSelect(document.getElementById('select-target-month'));
+      populateMonthSelect(document.getElementById('select-preview-target-month'));
+
+      function handleMonthSelectChange(val) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(val || ''));
+        if (!m) return;
+        setTargetYearMonth(parseInt(m[1], 10), parseInt(m[2], 10), false);
+      }
+
+      document.getElementById('select-target-month').addEventListener('change', function () {
+        handleMonthSelectChange(this.value);
+      });
+      document.getElementById('select-preview-target-month').addEventListener('change', function () {
+        handleMonthSelectChange(this.value);
+      });
+      document.getElementById('btn-prev-month').addEventListener('click', function () {
+        var next = shiftYearMonth(state.targetYear, state.targetMonth, -1);
+        setTargetYearMonth(next.year, next.month, false);
+      });
+      document.getElementById('btn-next-month').addEventListener('click', function () {
+        var next = shiftYearMonth(state.targetYear, state.targetMonth, 1);
+        setTargetYearMonth(next.year, next.month, false);
+      });
+      document.getElementById('btn-preview-prev-month').addEventListener('click', function () {
+        var next = shiftYearMonth(state.targetYear, state.targetMonth, -1);
+        setTargetYearMonth(next.year, next.month, false);
+      });
+      document.getElementById('btn-preview-next-month').addEventListener('click', function () {
+        var next = shiftYearMonth(state.targetYear, state.targetMonth, 1);
+        setTargetYearMonth(next.year, next.month, false);
+      });
+
       // ホーム ⇄ 取込画面
       document.getElementById('btn-open-intake').addEventListener('click', function () {
         setView('intake');
@@ -1070,10 +1765,15 @@
           var isPrivate = Boolean(r.isPrivate);
           state.expenses.push({
             id: 'EXP-' + state.nextSeq++,
+            section: isPrivate ? 'misc' : 'transport',
+            excelCategory: isPrivate ? 'その他' : '電車',
             type: isPrivate ? 'travel_misc' : 'transport',
-            date: r.date,
+            date: makeDateStr(state.targetYear, state.targetMonth, r.day),
             category: isPrivate ? 'その他業務経費' : '他店舗応援・電車',
             payee: isPrivate ? r.route + '（手動ON）' : r.route,
+            purpose: r.purpose,
+            routeFrom: r.routeFrom,
+            routeTo: r.routeTo,
             amount: rec.net,
             tax: isPrivate ? '軽減8%' : '10%',
             invoice: isPrivate ? '要確認' : '対象外(公共交通特例)',
@@ -1096,34 +1796,55 @@
       document.getElementById('intake-receipt-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var meta = state.pendingReceiptMeta || {
-          type: 'travel_misc',
+          section: 'misc',
+          excelCategory: 'その他',
+          routeFrom: '',
+          routeTo: '',
           category: 'その他業務経費',
           tax: '10%',
           invoice: '要確認',
           note: '',
           shortNote: ''
         };
-        var dateVal = document.getElementById('intake-date').value || '2026-12-25';
+        var dateVal = document.getElementById('intake-date').value || makeDateStr(state.targetYear, state.targetMonth, 25);
         var payeeVal = document.getElementById('intake-payee').value.trim();
+        var catVal = document.getElementById('intake-excel-category').value || 'misc:その他';
+        var catParts = catVal.split(':');
+        var sec = catParts[0] || meta.section || 'misc';
+        var excCat = catParts.slice(1).join(':') || meta.excelCategory || 'その他';
         var amtVal = Math.max(0, parseInt(document.getElementById('intake-amount').value, 10) || 0);
         if (!payeeVal) return;
 
+        var routeFrom = meta.routeFrom || '';
+        var routeTo = meta.routeTo || '';
+        if (!routeFrom && !routeTo && sec === 'transport') {
+          var split = splitRouteFromText(payeeVal);
+          routeFrom = split.from;
+          routeTo = split.to;
+        }
+
         state.expenses.push({
           id: 'EXP-' + state.nextSeq++,
-          type: meta.type,
+          section: sec,
+          excelCategory: excCat,
+          type: sec === 'transport' ? 'transport' : 'travel_misc',
           date: dateVal,
           category: meta.category,
           payee: payeeVal,
+          purpose: payeeVal,
+          routeFrom: routeFrom,
+          routeTo: routeTo,
           amount: amtVal,
           tax: meta.tax,
           invoice: meta.invoice,
           note: meta.note,
-          shortNote: meta.shortNote
+          shortNote: meta.shortNote || excCat
         });
         saveStateSafe();
         clearObjectUrl(state.photoObjectUrl);
         state.photoObjectUrl = null;
         state.pendingReceiptMeta = null;
+        state.activeReceiptSampleKey = null;
         setIntakeMode('none');
         renderHome();
         setView('menu');
@@ -1162,12 +1883,15 @@
         }
         clearObjectUrl(state.photoObjectUrl);
         state.photoObjectUrl = null;
+        state.targetYear = DEFAULT_YEAR;
+        state.targetMonth = DEFAULT_MONTH;
         state.profileIdx = 0;
         state.fontLarge = false;
-        state.expenses = createInitialExpenses();
+        state.expenses = createInitialExpenses(DEFAULT_YEAR, DEFAULT_MONTH);
         state.nextSeq = 2;
         state.icChecked = {};
         state.pendingReceiptMeta = null;
+        state.activeReceiptSampleKey = null;
         setIntakeMode('none');
         applyFontSize();
         renderSettingsProfiles();
@@ -1177,7 +1901,7 @@
         showToast('初期状態にもどしました');
       });
 
-      // エクセルプレビューモーダル & ダウンロード
+      // エクセルプレビューモーダル & 本物 .xlsx ダウンロード
       document.getElementById('btn-open-excel-preview').addEventListener('click', function () {
         renderExcelPreview();
         document.getElementById('excel-preview-modal-root').classList.remove('hidden');
@@ -1189,15 +1913,24 @@
         if (e.target === this) this.classList.add('hidden');
       });
       document.getElementById('btn-download-excel').addEventListener('click', function () {
-        triggerDownload(
-          'FP会社指定_経費精算書_2026年12月.xls',
-          buildExcelFileHtml(),
-          'application/vnd.ms-excel;charset=utf-8;'
-        );
+        try {
+          var result = buildCompanyXlsxBytes();
+          triggerBinaryDownload(
+            result.filename,
+            result.bytes,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          );
+          if (result.overflow) {
+            showToast('明細が多いため各区分の上限件数まで出力しました（交通費20/雑費15/食事5）');
+          }
+        } catch (err) {
+          showToast('エクセル出力に失敗しました：' + (err && err.message ? err.message : '不明なエラー'));
+        }
       });
 
       // 初期描画
       applyFontSize();
+      syncMonthControls();
       renderHome();
       setView('menu');
     })();

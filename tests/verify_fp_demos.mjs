@@ -100,8 +100,36 @@ assert.match(expenseHtml, /FPスマイル/, '[expense.html] Missing FP Smile rec
 assert.match(expenseHtml, /IC/, '[expense.html] Missing IC screenshot flow');
 assert.match(expenseHtml, /expense-view-intake/, '[expense.html] Missing unified intake view');
 assert.match(expenseHtml, /excel-preview-modal-root/, '[expense.html] Missing Excel preview modal');
+assert.match(expenseHtml, /select-target-month/, '[expense.html] Missing home target month selector');
+assert.match(expenseHtml, /btn-prev-month/, '[expense.html] Missing previous month button');
+assert.match(expenseHtml, /btn-next-month/, '[expense.html] Missing next month button');
+assert.match(expenseHtml, /select-preview-target-month/, '[expense.html] Missing preview target month selector');
+assert.match(expenseHtml, /expense_template_data\.js/, '[expense.html] Missing clean xlsx template script include');
+assert.match(expenseHtml, /buildCompanyXlsxBytes/, '[expense.html] Missing pure-JS xlsx builder');
+assert.match(expenseHtml, /triggerBinaryDownload/, '[expense.html] Missing BOM-free binary download helper');
 assert.ok(!/\bTSV\b/.test(expenseVisible), '[expense.html] Visible UI must not contain TSV jargon');
 assert.ok(!/\bCSV\b/.test(expenseVisible), '[expense.html] Visible UI must not contain CSV jargon');
+
+// Sanitized company Excel template JS assertions
+const tplPath = path.join(ROOT, 'expense_template_data.js');
+assert.ok(fs.existsSync(tplPath), 'Missing file: expense_template_data.js');
+const tplJs = fs.readFileSync(tplPath, 'utf8');
+new vm.Script(tplJs, { filename: 'expense_template_data.js' });
+const TPL_FORBIDDEN = [
+  'TATSUYA',
+  'FS250311',
+  'DB(',
+  '奈良',
+  '大坂',
+  '静岡',
+  '菱大路',
+  '大浜公園',
+  'Desktop',
+  '11月分経費精算'
+];
+for (const word of TPL_FORBIDDEN) {
+  assert.ok(!tplJs.includes(word), `[expense_template_data.js] Forbidden leftover detected: ${word}`);
+}
 
 const leaveHtml = fs.readFileSync(path.join(ROOT, 'leave.html'), 'utf8');
 assert.match(leaveHtml, /sanitizeCell/, '[leave.html] Missing sanitizeCell formula-injection guard');
@@ -131,4 +159,5 @@ console.log('=== FP Minimalist 3-Demo Verification Summary ===');
 for (const r of results) {
   console.log(`PASS  ${r.page}  (scripts=${r.scripts}, ids=${r.htmlIds}, domRefs=${r.refs})`);
 }
+console.log(`PASS  expense_template_data.js  (bytes=${Buffer.byteLength(tplJs)}, privacyScan=CLEAN)`);
 console.log('ALL CHECKS PASSED');
